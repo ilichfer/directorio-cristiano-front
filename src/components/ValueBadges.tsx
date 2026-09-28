@@ -27,7 +27,7 @@ function getBadgeIcon(val: string) {
 }
 
 export default function ValueBadges({ values, size = "sm" }: BadgesProps) {
-  const textStyle = size === "sm" ? "text-[11px] px-2 py-0.5" : "text-xs px-2.5 py-1";
+  const textStyle = size === "sm" ? "text-[11px] px-2.5 py-1" : "text-xs px-3 py-1.5";
 
   return (
     <span className="flex flex-wrap gap-1.5" id="value-badges-container">
@@ -36,10 +36,10 @@ export default function ValueBadges({ values, size = "sm" }: BadgesProps) {
         return (
           <span
             key={idx}
-            className={`inline-flex items-center gap-1 border border-rule text-ink-soft font-medium ${textStyle}`}
+            className={`inline-flex items-center gap-1 rounded-chip bg-page border border-rule text-ink-soft font-medium ${textStyle}`}
             id={`value-badge-${idx}`}
           >
-            <Icon className="w-3 h-3 shrink-0" />
+            <Icon className="w-3 h-3 shrink-0 text-brand" />
             {val}
           </span>
         );

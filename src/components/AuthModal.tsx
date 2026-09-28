@@ -170,7 +170,7 @@ export default function AuthModal({ onClose, onSuccess }: AuthModalProps) {
     }
   };
 
-  const inputClass = "w-full bg-transparent border border-rule py-2.5 px-3.5 text-sm text-ink placeholder:text-ink-faint focus:outline-none focus:border-ink";
+  const inputClass = "w-full bg-page rounded-xl border border-rule py-2.5 px-3.5 text-sm text-ink placeholder:text-ink-faint focus:outline-none focus:border-brand";
   const labelClass = "block text-[11px] text-ink-soft mb-1.5";
 
   return (
@@ -183,7 +183,7 @@ export default function AuthModal({ onClose, onSuccess }: AuthModalProps) {
         animate={{ opacity: 1, y: 0 }}
         exit={{ opacity: 0, y: 14 }}
         transition={{ duration: 0.2 }}
-        className="bg-card w-full max-w-md relative border border-rule-strong"
+        className="bg-surface w-full max-w-md relative rounded-3xl overflow-hidden shadow-xl"
         id="auth-modal-content"
       >
         <div className="border-b border-rule p-6 relative">
@@ -195,7 +195,7 @@ export default function AuthModal({ onClose, onSuccess }: AuthModalProps) {
             <X className="w-4.5 h-4.5" />
           </button>
 
-          <h2 className="font-display text-xl text-ink pr-8">
+          <h2 className="text-xl font-extrabold text-ink pr-8">
             {isLogin ? "Entrar al registro" : step === 1 ? "Crear una cuenta" : "Verificación de identidad"}
           </h2>
           <p className="text-[13px] text-ink-soft mt-1">
@@ -209,14 +209,14 @@ export default function AuthModal({ onClose, onSuccess }: AuthModalProps) {
 
         <div className="p-6">
           {error && (
-            <div className="mb-4 bg-danger-soft text-danger text-[13px] px-4 py-3 border border-danger/30 flex items-start gap-2" id="auth-error">
+            <div className="mb-4 bg-danger-soft text-danger text-[13px] px-4 py-3 rounded-xl border border-danger/30 flex items-start gap-2" id="auth-error">
               <ShieldAlert className="w-4 h-4 mt-0.5 shrink-0" />
               <span>{error}</span>
             </div>
           )}
 
           {sucMessage && (
-            <div className="mb-4 bg-verified-soft text-verified text-[13px] px-4 py-3 border border-verified/30 flex items-start gap-2" id="auth-success">
+            <div className="mb-4 bg-good-soft text-good text-[13px] px-4 py-3 rounded-xl border border-good/30 flex items-start gap-2" id="auth-success">
               <CheckCircle2 className="w-4 h-4 mt-0.5 shrink-0" />
               <span>{sucMessage}</span>
             </div>
@@ -232,7 +232,7 @@ export default function AuthModal({ onClose, onSuccess }: AuthModalProps) {
                     type="button"
                     onClick={() => setShowDemoPicker(!showDemoPicker)}
                     disabled={loading}
-                    className="w-full border border-rule-strong py-2.5 flex items-center justify-center gap-2.5 text-sm font-medium text-ink hover:bg-paper transition-colors disabled:opacity-50"
+                    className="w-full rounded-xl border border-rule py-2.5 flex items-center justify-center gap-2.5 text-sm font-medium text-ink hover:bg-page transition-colors disabled:opacity-50"
                     id="google-demo-trigger"
                   >
                     <GoogleGlyph />
@@ -243,14 +243,14 @@ export default function AuthModal({ onClose, onSuccess }: AuthModalProps) {
                   </p>
 
                   {showDemoPicker && (
-                    <div className="border border-rule divide-y divide-rule" id="google-demo-picker">
+                    <div className="rounded-xl border border-rule divide-y divide-rule overflow-hidden" id="google-demo-picker">
                       {DEMO_ACCOUNTS.map((account) => (
                         <button
                           key={account.email}
                           type="button"
                           disabled={loading}
                           onClick={() => handleDemoAccount(account)}
-                          className="w-full text-left px-3.5 py-2.5 text-[13px] hover:bg-paper transition-colors flex items-center justify-between disabled:opacity-50"
+                          className="w-full text-left px-3.5 py-2.5 text-[13px] hover:bg-page transition-colors flex items-center justify-between disabled:opacity-50"
                         >
                           <span>
                             <span className="block text-ink font-medium">{account.displayName}</span>
@@ -301,7 +301,7 @@ export default function AuthModal({ onClose, onSuccess }: AuthModalProps) {
               <button
                 type="submit"
                 disabled={loading}
-                className="w-full bg-ink hover:bg-accent text-paper font-medium py-3 text-sm transition-colors disabled:opacity-50"
+                className="w-full bg-brand hover:bg-brand-hover text-white rounded-xl font-medium py-3 text-sm transition-colors disabled:opacity-50"
                 id="submit-login"
               >
                 {loading ? "Ingresando..." : "Entrar"}
@@ -312,7 +312,7 @@ export default function AuthModal({ onClose, onSuccess }: AuthModalProps) {
                 <button
                   type="button"
                   onClick={() => { setIsLogin(false); setStep(1); setError(""); }}
-                  className="text-accent hover:text-accent-hover font-medium underline underline-offset-2"
+                  className="text-brand hover:text-brand-hover font-medium underline underline-offset-2"
                 >
                   Regístrate
                 </button>
@@ -368,7 +368,7 @@ export default function AuthModal({ onClose, onSuccess }: AuthModalProps) {
                       <button
                         type="button"
                         onClick={() => setUserType("buyer")}
-                        className={`border p-3 text-left transition-colors ${userType === "buyer" ? "border-ink bg-paper" : "border-rule hover:bg-paper"}`}
+                        className={`rounded-xl border p-3 text-left transition-colors ${userType === "buyer" ? "border-brand bg-brand-soft" : "border-rule hover:bg-page"}`}
                       >
                         <span className="block text-sm font-medium text-ink">Comprador</span>
                         <span className="text-[11px] text-ink-soft">Quiero ver datos y contratar servicios.</span>
@@ -377,7 +377,7 @@ export default function AuthModal({ onClose, onSuccess }: AuthModalProps) {
                       <button
                         type="button"
                         onClick={() => setUserType("entrepreneur")}
-                        className={`border p-3 text-left transition-colors ${userType === "entrepreneur" ? "border-ink bg-paper" : "border-rule hover:bg-paper"}`}
+                        className={`rounded-xl border p-3 text-left transition-colors ${userType === "entrepreneur" ? "border-brand bg-brand-soft" : "border-rule hover:bg-page"}`}
                       >
                         <span className="block text-sm font-medium text-ink">Emprendimiento</span>
                         <span className="text-[11px] text-ink-soft">Quiero publicar mi negocio.</span>
@@ -387,7 +387,7 @@ export default function AuthModal({ onClose, onSuccess }: AuthModalProps) {
 
                   <button
                     type="submit"
-                    className="w-full bg-ink hover:bg-accent text-paper font-medium py-3 text-sm transition-colors"
+                    className="w-full bg-brand hover:bg-brand-hover text-white rounded-xl font-medium py-3 text-sm transition-colors"
                     id="submit-register-step-1"
                   >
                     Siguiente
@@ -398,7 +398,7 @@ export default function AuthModal({ onClose, onSuccess }: AuthModalProps) {
                     <button
                       type="button"
                       onClick={() => setIsLogin(true)}
-                      className="text-accent hover:text-accent-hover font-medium underline underline-offset-2"
+                      className="text-brand hover:text-brand-hover font-medium underline underline-offset-2"
                     >
                       Inicia sesión
                     </button>
@@ -406,7 +406,7 @@ export default function AuthModal({ onClose, onSuccess }: AuthModalProps) {
                 </form>
               ) : (
                 <div className="space-y-4">
-                  <div className="bg-paper p-3.5 border border-rule">
+                  <div className="bg-page p-3.5 rounded-xl border border-rule">
                     <h4 className="text-[13px] font-medium text-ink mb-1">Firma de honestidad</h4>
                     <p className="text-[12px] text-ink-soft leading-relaxed">
                       Este directorio protege sus datos de spam y fraude. Al registrarte te unes
@@ -441,7 +441,7 @@ export default function AuthModal({ onClose, onSuccess }: AuthModalProps) {
                         type="checkbox"
                         checked={integritySigned}
                         onChange={(e) => setIntegritySigned(e.target.checked)}
-                        className="mt-0.5 accent-accent"
+                        className="mt-0.5 accent-brand"
                       />
                       <span className="text-[12px] text-ink-soft leading-relaxed">
                         Me comprometo a tratar con rectitud, transparencia en precios y respeto,
@@ -454,7 +454,7 @@ export default function AuthModal({ onClose, onSuccess }: AuthModalProps) {
                     <button
                       type="button"
                       onClick={() => setStep(1)}
-                      className="w-1/3 border border-rule-strong text-ink font-medium py-2.5 text-[13px] hover:bg-paper transition-colors"
+                      className="w-1/3 rounded-xl border border-rule text-ink font-medium py-2.5 text-[13px] hover:bg-page transition-colors"
                     >
                       Volver
                     </button>
@@ -462,7 +462,7 @@ export default function AuthModal({ onClose, onSuccess }: AuthModalProps) {
                       type="button"
                       onClick={handleRegister}
                       disabled={loading}
-                      className="w-2/3 bg-ink hover:bg-accent text-paper font-medium py-2.5 text-[13px] transition-colors disabled:opacity-50"
+                      className="w-2/3 bg-brand hover:bg-brand-hover text-white rounded-xl font-medium py-2.5 text-[13px] transition-colors disabled:opacity-50"
                     >
                       {loading ? "Creando cuenta..." : "Crear cuenta"}
                     </button>

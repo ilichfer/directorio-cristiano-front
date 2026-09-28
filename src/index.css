@@ -1,68 +1,67 @@
 @import "tailwindcss";
-@import "@fontsource/newsreader/400.css";
-@import "@fontsource/newsreader/500.css";
-@import "@fontsource/newsreader/600.css";
-@import "@fontsource/newsreader/400-italic.css";
-@import "@fontsource/newsreader/500-italic.css";
-@import "@fontsource/archivo/400.css";
-@import "@fontsource/archivo/500.css";
-@import "@fontsource/archivo/600.css";
-@import "@fontsource/archivo/700.css";
+@import "@fontsource/plus-jakarta-sans/400.css";
+@import "@fontsource/plus-jakarta-sans/500.css";
+@import "@fontsource/plus-jakarta-sans/600.css";
+@import "@fontsource/plus-jakarta-sans/700.css";
+@import "@fontsource/plus-jakarta-sans/800.css";
 
 /*
   Directorio Cristiano — tokens de diseño.
-  Concepto: registro/ficha de oficios de la comunidad. Sin gradientes,
-  sin iconos-en-caja, sin blur decorativo. Ver
-  .specify/memory/constitution.md (principio III) y
-  specs/001-redesign-google-login/research.md.
+  Identidad moderna y amigable: un color propio por categoría (paleta fija,
+  validada contra daltonismo/contraste — ver .specify/memory/constitution.md,
+  principio III), un único acento de marca reservado para acciones primarias,
+  y una sola familia tipográfica (Plus Jakarta Sans) en todo el sitio.
 */
 @theme {
-  --color-paper: #f2eee4;
-  --color-card: #fbf9f2;
-  --color-ink: #20261f;
-  --color-ink-soft: #5c6152;
-  --color-ink-faint: #8a8d7c;
-  --color-rule: #cbc2ac;
-  --color-rule-strong: #a89d7e;
+  --color-page: #fdf9f2;
+  --color-surface: #ffffff;
+  --color-ink: #241f33;
+  --color-ink-soft: #6b6470;
+  --color-ink-faint: #a39cae;
+  --color-rule: #ece6da;
 
-  --color-accent: #8b3a2b;
-  --color-accent-hover: #722e21;
-  --color-accent-soft: #f1e3dc;
+  /* Acento de marca — reservado para botones/enlaces/foco. Nunca color de categoría. */
+  --color-brand: #2a78d6;
+  --color-brand-hover: #205fac;
+  --color-brand-soft: #e8f1fc;
 
-  --color-gold: #a5822c;
-  --color-gold-soft: #f3e9d2;
+  --color-gold: #f0a202;
+  --color-gold-soft: #fdf1da;
 
-  --color-verified: #2e5233;
-  --color-verified-soft: #e3ebe1;
+  --color-good: #0ca30c;
+  --color-good-soft: #e6f6e6;
+  --color-danger: #d03b3b;
+  --color-danger-soft: #fbe9e9;
 
-  --color-danger: #b3261e;
-  --color-danger-soft: #f7e3e0;
+  /* Paleta de categoría — orden fijo validado (node scripts/validate_palette.js). */
+  --color-cat-1: #eb6834; /* Servicios Profesionales */
+  --color-cat-2: #1baf7a; /* Construcción y Hogar */
+  --color-cat-3: #eda100; /* Educación y Mentoría */
+  --color-cat-4: #e87ba4; /* Salud y Bienestar */
+  --color-cat-5: #008300; /* Alimentos y Repostería */
+  --color-cat-6: #4a3aa7; /* Tecnología y Diseño */
+  --color-cat-7: #e34948; /* Artesanías y Confección */
 
-  --font-display: "Newsreader", Georgia, "Times New Roman", serif;
-  --font-ui: "Archivo", "Helvetica Neue", Arial, sans-serif;
+  --font-sans: "Plus Jakarta Sans", "Segoe UI", system-ui, sans-serif;
 
-  --radius-sm: 3px;
-  --radius-md: 5px;
+  --radius-card: 20px;
+  --radius-chip: 999px;
 }
 
 @layer base {
   body {
-    background-color: var(--color-paper);
+    background-color: var(--color-page);
     color: var(--color-ink);
-    font-family: var(--font-ui);
+    font-family: var(--font-sans);
   }
 
   ::selection {
-    background-color: var(--color-accent);
-    color: var(--color-card);
+    background-color: var(--color-brand);
+    color: white;
   }
 
   :focus-visible {
-    outline: 2px solid var(--color-accent);
+    outline: 2px solid var(--color-brand);
     outline-offset: 2px;
-  }
-
-  .font-display {
-    font-family: var(--font-display);
   }
 }

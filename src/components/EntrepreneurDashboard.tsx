@@ -284,15 +284,15 @@ export default function EntrepreneurDashboard({
     setActiveTab("profile");
   };
 
-  const inputClass = "w-full bg-transparent border border-rule py-2 px-3 text-sm text-ink placeholder:text-ink-faint focus:outline-none focus:border-ink";
+  const inputClass = "w-full bg-surface rounded-xl border border-rule py-2 px-3 text-sm text-ink placeholder:text-ink-faint focus:outline-none focus:border-brand";
   const labelClass = "block text-[11px] text-ink-soft mb-1.5";
 
   return (
-    <div className="pb-16 max-w-5xl mx-auto" id="dashboard-container">
+    <div className="pb-16 pt-8 px-5 md:px-8 max-w-5xl mx-auto" id="dashboard-container">
       <div className="border-b border-rule pb-5 mb-6 flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
         <div>
           <span className="text-xs text-ink-faint">Panel de emprendedor</span>
-          <h1 className="font-display text-xl text-ink mt-0.5">
+          <h1 className="text-xl font-extrabold text-ink mt-0.5">
             {myLinkedBusiness ? `Gestionar: ${myLinkedBusiness.name}` : "Publica tu negocio"}
           </h1>
           <p className="text-[13px] text-ink-soft mt-0.5">
@@ -303,7 +303,7 @@ export default function EntrepreneurDashboard({
         <div className="flex gap-2 shrink-0">
           <button
             onClick={handleSaveAll}
-            className="bg-ink hover:bg-accent text-paper font-medium text-[13px] py-2.5 px-4 flex items-center gap-1.5 transition-colors"
+            className="bg-brand hover:bg-brand-hover text-white rounded-xl font-medium text-[13px] py-2.5 px-4 flex items-center gap-1.5 transition-colors"
           >
             <Save className="w-3.5 h-3.5" />
             <span>Guardar</span>
@@ -311,7 +311,7 @@ export default function EntrepreneurDashboard({
 
           <button
             onClick={onClose}
-            className="border border-rule-strong text-ink font-medium text-[13px] py-2.5 px-4 hover:bg-card transition-colors"
+            className="border rounded-xl border-rule text-ink font-medium text-[13px] py-2.5 px-4 hover:bg-page transition-colors"
           >
             Volver al directorio
           </button>
@@ -319,14 +319,14 @@ export default function EntrepreneurDashboard({
       </div>
 
       {statusMsg && (
-        <div className="mb-5 bg-verified-soft text-verified border border-verified/30 px-4 py-3 flex items-center gap-2.5 text-[13px]">
+        <div className="mb-5 bg-good-soft text-good rounded-xl border border-good/30 px-4 py-3 flex items-center gap-2.5 text-[13px]">
           <CheckCircle className="w-4 h-4 shrink-0" />
           <span>{statusMsg}</span>
         </div>
       )}
 
       {statusErr && (
-        <div className="mb-5 bg-danger-soft text-danger border border-danger/30 px-4 py-3 flex items-center gap-2.5 text-[13px]">
+        <div className="mb-5 bg-danger-soft text-danger rounded-xl border border-danger/30 px-4 py-3 flex items-center gap-2.5 text-[13px]">
           <Trash2 className="w-4 h-4 shrink-0" />
           <span>{statusErr}</span>
         </div>
@@ -343,8 +343,8 @@ export default function EntrepreneurDashboard({
             <button
               key={tab.id}
               onClick={() => setActiveTab(tab.id)}
-              className={`text-left py-2 px-3 text-[13px] font-medium border-l-2 flex items-center gap-2 whitespace-nowrap transition-colors ${
-                activeTab === tab.id ? "border-accent text-ink" : "border-transparent text-ink-soft hover:text-ink hover:border-rule-strong"
+              className={`text-left py-2 px-3 rounded-xl text-[13px] font-semibold flex items-center gap-2 whitespace-nowrap transition-colors ${
+                activeTab === tab.id ? "bg-brand-soft text-brand" : "text-ink-soft hover:bg-page hover:text-ink"
               }`}
             >
               <tab.icon className="w-3.5 h-3.5 shrink-0" />
@@ -362,7 +362,7 @@ export default function EntrepreneurDashboard({
                 animate={{ opacity: 1 }}
                 exit={{ opacity: 0 }}
                 transition={{ duration: 0.15 }}
-                className="space-y-6"
+                className="space-y-6 bg-surface rounded-2xl border border-rule p-6"
               >
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                   <div>
@@ -395,7 +395,7 @@ export default function EntrepreneurDashboard({
                   <div className="flex justify-between items-center mb-1.5">
                     <label className={labelClass}>Historia y descripción</label>
                     {bDescription.length < 50 && (
-                      <button type="button" onClick={() => setActiveTab("ai")} className="text-[11px] text-accent hover:text-accent-hover underline underline-offset-2">
+                      <button type="button" onClick={() => setActiveTab("ai")} className="text-[11px] text-brand hover:text-brand-hover underline underline-offset-2">
                         Optimizar con IA
                       </button>
                     )}
@@ -424,7 +424,7 @@ export default function EntrepreneurDashboard({
                       className={`${inputClass} flex-1`}
                       onKeyDown={(e) => e.key === "Enter" && handleAddValue()}
                     />
-                    <button type="button" onClick={handleAddValue} className="border border-rule-strong text-ink text-[13px] font-medium px-4 hover:bg-paper transition-colors">
+                    <button type="button" onClick={handleAddValue} className="border rounded-xl border-rule text-ink text-[13px] font-medium px-4 hover:bg-page transition-colors">
                       Agregar
                     </button>
                   </div>
@@ -442,7 +442,7 @@ export default function EntrepreneurDashboard({
                 </div>
 
                 <div className="border-t border-rule pt-5 space-y-4">
-                  <h3 className="font-display italic text-sm text-ink">Contacto (reservado hasta que el visitante inicie sesión)</h3>
+                  <h3 className="text-sm font-bold text-ink">Contacto (reservado hasta que el visitante inicie sesión)</h3>
 
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                     <div>
@@ -465,7 +465,7 @@ export default function EntrepreneurDashboard({
                 </div>
 
                 <div className="pt-3 border-t border-rule flex justify-end">
-                  <button onClick={handleSaveAll} className="bg-ink hover:bg-accent text-paper font-medium text-[13px] py-2.5 px-5 flex items-center gap-1.5 transition-colors">
+                  <button onClick={handleSaveAll} className="bg-brand hover:bg-brand-hover text-white rounded-xl font-medium text-[13px] py-2.5 px-5 flex items-center gap-1.5 transition-colors">
                     <Save className="w-3.5 h-3.5" />
                     <span>Guardar y publicar</span>
                   </button>
@@ -480,7 +480,7 @@ export default function EntrepreneurDashboard({
                 animate={{ opacity: 1 }}
                 exit={{ opacity: 0 }}
                 transition={{ duration: 0.15 }}
-                className="space-y-6"
+                className="space-y-6 bg-surface rounded-2xl border border-rule p-6"
               >
                 <p className="text-[13px] text-ink-soft">
                   Declara con claridad el cobro aproximado y qué incluye cada servicio.
@@ -504,7 +504,7 @@ export default function EntrepreneurDashboard({
                   </div>
 
                   <div className="flex justify-end">
-                    <button type="submit" className="border border-rule-strong text-ink text-[13px] font-medium px-4 py-2 hover:bg-paper transition-colors">
+                    <button type="submit" className="border rounded-xl border-rule text-ink text-[13px] font-medium px-4 py-2 hover:bg-page transition-colors">
                       Añadir al catálogo
                     </button>
                   </div>
@@ -545,10 +545,10 @@ export default function EntrepreneurDashboard({
                 animate={{ opacity: 1 }}
                 exit={{ opacity: 0 }}
                 transition={{ duration: 0.15 }}
-                className="space-y-6"
+                className="space-y-6 bg-surface rounded-2xl border border-rule p-6"
               >
                 <div>
-                  <h2 className="font-display text-lg text-ink flex items-center gap-2">
+                  <h2 className="text-lg font-extrabold text-ink flex items-center gap-2">
                     <Wand2 className="w-4 h-4 text-ink-soft" />
                     Optimizador de perfil con IA
                   </h2>
@@ -572,9 +572,9 @@ export default function EntrepreneurDashboard({
                             <span className="text-[13px] font-medium text-ink">{tpl.title}</span>
                           </div>
                           <p className="text-[11px] text-ink-faint mt-0.5">{tpl.desc}</p>
-                          <p className="text-[12px] text-ink-soft line-clamp-2 mt-1.5 italic font-display">&ldquo;{tpl.draft}&rdquo;</p>
+                          <p className="text-[12px] text-ink-soft line-clamp-2 mt-1.5 italic">&ldquo;{tpl.draft}&rdquo;</p>
                         </div>
-                        <span className="text-[11px] font-medium text-accent block text-right mt-2">
+                        <span className="text-[11px] font-semibold text-brand block text-right mt-2">
                           Usar este borrador
                         </span>
                       </button>
@@ -639,7 +639,7 @@ export default function EntrepreneurDashboard({
                               type="button"
                               onClick={() => setAiTone(t.id)}
                               className={`p-2.5 border text-center flex flex-col items-center gap-1 transition-colors ${
-                                aiTone === t.id ? "border-ink bg-paper" : "border-rule hover:bg-paper"
+                                aiTone === t.id ? "border-brand bg-brand-soft" : "border-rule hover:bg-page"
                               }`}
                             >
                               <t.icon className="w-3.5 h-3.5 text-ink-soft" />
@@ -653,7 +653,7 @@ export default function EntrepreneurDashboard({
                         type="button"
                         disabled={aiLoading}
                         onClick={() => triggerGeminiAiOptimizer()}
-                        className="w-full bg-ink hover:bg-accent text-paper font-medium text-[13px] py-3 flex items-center justify-center gap-2 transition-colors disabled:opacity-50"
+                        className="w-full bg-brand hover:bg-brand-hover text-white rounded-xl font-medium text-[13px] py-3 flex items-center justify-center gap-2 transition-colors disabled:opacity-50"
                       >
                         <Wand2 className="w-4 h-4" />
                         <span>{aiLoading ? "Redactando..." : "Optimizar con IA"}</span>
@@ -686,7 +686,7 @@ export default function EntrepreneurDashboard({
                           className="border border-dashed border-rule p-8 flex flex-col items-center justify-center text-center gap-4 h-full min-h-[380px]"
                         >
                           <div>
-                            <h3 className="font-display italic text-base text-ink mb-1.5">Listo para optimizar</h3>
+                            <h3 className="text-base font-bold text-ink mb-1.5">Listo para optimizar</h3>
                             <p className="text-[13px] text-ink-soft leading-relaxed max-w-sm">
                               Escribe tu historia o elige uno de los ejemplos de arriba, luego
                               presiona &ldquo;Optimizar con IA&rdquo;.
@@ -701,7 +701,7 @@ export default function EntrepreneurDashboard({
                                 triggerGeminiAiOptimizer(TEMPLATE_PRESETS[0].draft, TEMPLATE_PRESETS[0].aspiration, "compasion");
                               }, 100);
                             }}
-                            className="text-[13px] font-medium text-accent hover:text-accent-hover underline underline-offset-2"
+                            className="text-[13px] font-medium text-brand hover:text-brand-hover underline underline-offset-2"
                           >
                             Probar con el ejemplo &ldquo;Pan de Vida&rdquo;
                           </button>
@@ -718,7 +718,7 @@ export default function EntrepreneurDashboard({
                         >
                           <div className="flex items-center justify-between border-b border-rule pb-3">
                             <span className="text-[13px] font-medium text-ink">2. Propuesta generada</span>
-                            <span className="text-[11px] text-verified flex items-center gap-1">
+                            <span className="text-[11px] text-good flex items-center gap-1">
                               <Check className="w-3 h-3" /> Lista
                             </span>
                           </div>
@@ -726,7 +726,7 @@ export default function EntrepreneurDashboard({
                           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                             <div className="p-3.5 border border-rule">
                               <span className="text-[11px] text-ink-faint block mb-1">Borrador original</span>
-                              <p className="text-[13px] text-ink-soft italic font-display line-clamp-6">
+                              <p className="text-[13px] text-ink-soft italic line-clamp-6">
                                 &ldquo;{aiRawDraft}&rdquo;
                               </p>
                             </div>
@@ -743,7 +743,7 @@ export default function EntrepreneurDashboard({
                             {aiOptimizedBackup.recommendedSlogan && (
                               <div className="flex items-start gap-2">
                                 <span className="text-[11px] text-ink-faint shrink-0 mt-0.5">Eslogan:</span>
-                                <p className="text-[13px] italic font-display text-ink">&ldquo;{aiOptimizedBackup.recommendedSlogan}&rdquo;</p>
+                                <p className="text-[13px] italic text-ink">&ldquo;{aiOptimizedBackup.recommendedSlogan}&rdquo;</p>
                               </div>
                             )}
 
@@ -786,7 +786,7 @@ export default function EntrepreneurDashboard({
                             <button
                               type="button"
                               onClick={applyAiOptimization}
-                              className="bg-ink hover:bg-accent text-paper font-medium text-[13px] py-2.5 px-4 flex items-center gap-1.5 transition-colors"
+                              className="bg-brand hover:bg-brand-hover text-white rounded-xl font-medium text-[13px] py-2.5 px-4 flex items-center gap-1.5 transition-colors"
                             >
                               <CheckCircle className="w-3.5 h-3.5" />
                               <span>Aplicar al perfil</span>
@@ -807,7 +807,7 @@ export default function EntrepreneurDashboard({
                 animate={{ opacity: 1 }}
                 exit={{ opacity: 0 }}
                 transition={{ duration: 0.15 }}
-                className="space-y-6"
+                className="space-y-6 bg-surface rounded-2xl border border-rule p-6"
               >
                 <p className="text-[13px] text-ink-soft">
                   Testimonios que la comunidad ha dejado sobre tu trabajo.
@@ -822,7 +822,7 @@ export default function EntrepreneurDashboard({
                     <div className="border border-rule p-4 flex items-center justify-between">
                       <div>
                         <span className="text-[11px] text-ink-faint block">Puntuación promedio</span>
-                        <h4 className="font-display text-2xl text-ink mt-0.5">
+                        <h4 className="text-2xl font-extrabold text-ink mt-0.5">
                           {myLinkedBusiness.rating.toFixed(1)} <span className="text-sm text-ink-soft font-ui">/ 5.0</span>
                         </h4>
                       </div>
@@ -846,7 +846,7 @@ export default function EntrepreneurDashboard({
                               {r.rating}
                             </span>
                           </div>
-                          <p className="text-[13px] text-ink-soft italic font-display">&ldquo;{r.comment}&rdquo;</p>
+                          <p className="text-[13px] text-ink-soft italic">&ldquo;{r.comment}&rdquo;</p>
                           <div className="flex flex-wrap gap-x-4 gap-y-1 text-[11px] text-ink-faint">
                             <span>Honestidad {r.honesty}/5</span>
                             <span>Calidad {r.quality}/5</span>

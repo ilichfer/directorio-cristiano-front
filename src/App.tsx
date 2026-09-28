@@ -1,7 +1,8 @@
 import React, { useState, useEffect } from "react";
 import { User, Business, Review } from "./types";
-import { Search, ShieldCheck, LogOut, Settings, Loader2 } from "lucide-react";
+import { Search, ShieldCheck, LogOut, Settings, Loader2, HeartHandshake } from "lucide-react";
 import BusinessCard from "./components/BusinessCard";
+import { categoryColorVar } from "./lib/categoryColor";
 import BusinessDetailModal from "./components/BusinessDetailModal";
 import AuthModal from "./components/AuthModal";
 import EntrepreneurDashboard from "./components/EntrepreneurDashboard";
@@ -221,30 +222,35 @@ export default function App() {
 
   if (loading) {
     return (
-      <div className="min-h-screen bg-paper flex items-center justify-center">
+      <div className="min-h-screen bg-page flex items-center justify-center">
         <div className="text-center space-y-3">
-          <Loader2 className="w-6 h-6 animate-spin text-accent mx-auto" />
-          <p className="text-xs text-ink-soft">Abriendo el registro...</p>
+          <Loader2 className="w-6 h-6 animate-spin text-brand mx-auto" />
+          <p className="text-xs text-ink-soft">Cargando el directorio...</p>
         </div>
       </div>
     );
   }
 
   return (
-    <div className="bg-paper min-h-screen font-ui flex flex-col text-ink" id="app-root-container">
-      <header className="border-b border-rule" id="main-directory-header">
-        <div className="max-w-6xl mx-auto px-5 md:px-8 py-5 flex justify-between items-start gap-4">
+    <div className="bg-page min-h-screen font-sans flex flex-col text-ink" id="app-root-container">
+      <header className="bg-surface border-b border-rule sticky top-0 z-30" id="main-directory-header">
+        <div className="max-w-6xl mx-auto px-5 md:px-8 py-4 flex justify-between items-center gap-4">
           <button
             type="button"
             onClick={() => { setShowDashboard(false); setSelectedBusiness(null); }}
-            className="text-left"
+            className="flex items-center gap-2.5 text-left"
             id="brand-logo-id"
           >
-            <span className="font-display text-xl font-semibold text-ink leading-none">
-              Directorio Cristiano
+            <span className="w-9 h-9 rounded-xl bg-brand text-white flex items-center justify-center shrink-0">
+              <HeartHandshake className="w-5 h-5" />
             </span>
-            <span className="block text-[11px] text-ink-soft italic font-display mt-1">
-              Registro de oficios y comercios de la comunidad
+            <span>
+              <span className="block text-base font-extrabold text-ink leading-none">
+                Directorio Cristiano
+              </span>
+              <span className="block text-[11px] text-ink-faint mt-0.5">
+                Oficios y comercios de la comunidad
+              </span>
             </span>
           </button>
 
@@ -252,14 +258,14 @@ export default function App() {
             {currentUser ? (
               <>
                 <div className="hidden md:flex flex-col items-end mr-1 leading-tight">
-                  <span className="text-xs font-medium text-ink">{currentUser.displayName}</span>
+                  <span className="text-xs font-semibold text-ink">{currentUser.displayName}</span>
                   <span className="text-[11px] text-ink-faint">{currentUser.email}</span>
                 </div>
 
                 {currentUser.userType === "entrepreneur" && (
                   <button
                     onClick={() => setShowDashboard(!showDashboard)}
-                    className="border border-rule-strong text-ink text-xs font-medium py-2 px-3.5 flex items-center gap-1.5 hover:bg-card transition-colors"
+                    className="rounded-chip border border-rule text-ink text-xs font-semibold py-2 px-3.5 flex items-center gap-1.5 hover:bg-page transition-colors"
                     id="toggle-dashboard"
                   >
                     <Settings className="w-3.5 h-3.5" />
@@ -269,7 +275,7 @@ export default function App() {
 
                 <button
                   onClick={handleLogOut}
-                  className="text-ink-soft hover:text-accent p-2 transition-colors shrink-0"
+                  className="text-ink-faint hover:text-danger p-2 transition-colors shrink-0"
                   title="Cerrar sesión"
                   id="header-logout-button"
                 >
@@ -279,7 +285,7 @@ export default function App() {
             ) : (
               <button
                 onClick={() => setShowAuthModal(true)}
-                className="bg-ink hover:bg-accent text-paper text-xs font-medium py-2.5 px-4 transition-colors"
+                className="bg-brand hover:bg-brand-hover text-white text-sm font-semibold rounded-chip py-2.5 px-5 transition-colors shadow-sm"
                 id="header-login-trigger"
               >
                 Entrar
@@ -289,7 +295,7 @@ export default function App() {
         </div>
       </header>
 
-      <main className="flex-grow w-full max-w-6xl mx-auto px-5 md:px-8 py-8" id="root-theme-layout">
+      <main className="flex-grow w-full" id="root-theme-layout">
         <AnimatePresence mode="wait">
           {showDashboard && currentUser ? (
             <motion.div
@@ -309,159 +315,195 @@ export default function App() {
             </motion.div>
           ) : (
             <div key="directory-view">
-              <section className="border-b border-rule pb-8 mb-8" id="directory-hero-banner">
-                <div className="max-w-2xl">
-                  <h1 className="font-display text-3xl md:text-[2.5rem] leading-[1.1] text-ink">
-                    Oficios y comercios de la comunidad, en un mismo registro.
-                  </h1>
-                  <p className="text-sm text-ink-soft leading-relaxed max-w-xl mt-3">
-                    Encuentra a quién ya conoces por su trabajo — o a quien todavía no conoces.
-                    Cada entrada lleva nombre, oficio, zona y lo que otros han dicho tras
-                    contratarlo.
-                  </p>
-                </div>
-
-                <div className="mt-6 flex flex-col sm:flex-row border border-ink/25 max-w-2xl" id="search-box-halo">
-                  <div className="flex-1 relative flex items-center border-b sm:border-b-0 sm:border-r border-ink/25">
-                    <Search className="w-4 h-4 text-ink-faint absolute left-3.5 shrink-0" />
-                    <input
-                      type="text"
-                      value={searchQuery}
-                      onChange={(e) => setSearchQuery(e.target.value)}
-                      placeholder="Busca un oficio, un nombre o una palabra clave"
-                      className="w-full bg-transparent py-3 pl-10 pr-3 text-sm focus:outline-none text-ink placeholder:text-ink-faint"
-                      id="search-input-field"
-                    />
+              <section className="bg-surface border-b border-rule" id="directory-hero-banner">
+                <div className="max-w-6xl mx-auto px-5 md:px-8 py-10 md:py-14">
+                  <div className="max-w-2xl">
+                    <h1 className="text-3xl md:text-[2.75rem] font-extrabold leading-[1.1] text-ink">
+                      Encuentra oficios y comercios de tu comunidad
+                    </h1>
+                    <p className="text-base text-ink-soft leading-relaxed mt-3">
+                      Con nombre, rubro, zona y lo que otros dicen después de contratar. Todo en
+                      un solo lugar, fácil de recorrer.
+                    </p>
                   </div>
 
-                  <select
-                    value={selectedZone}
-                    onChange={(e) => setSelectedZone(e.target.value)}
-                    className="bg-transparent text-ink text-sm py-3 px-3.5 focus:outline-none font-medium"
-                    id="zone-select-field"
-                  >
-                    {zones.map((zone, idx) => (
-                      <option key={idx} value={zone}>{zone}</option>
-                    ))}
-                  </select>
+                  <div className="mt-6 flex flex-col sm:flex-row gap-2 max-w-2xl" id="search-box-halo">
+                    <div className="flex-1 relative flex items-center bg-page rounded-chip border border-rule">
+                      <Search className="w-4 h-4 text-ink-faint absolute left-4 shrink-0" />
+                      <input
+                        type="text"
+                        value={searchQuery}
+                        onChange={(e) => setSearchQuery(e.target.value)}
+                        placeholder="Busca un oficio, un nombre o una palabra clave"
+                        className="w-full bg-transparent py-3 pl-11 pr-3 text-sm focus:outline-none text-ink placeholder:text-ink-faint"
+                        id="search-input-field"
+                      />
+                    </div>
+
+                    <select
+                      value={selectedZone}
+                      onChange={(e) => setSelectedZone(e.target.value)}
+                      className="bg-page rounded-chip border border-rule text-ink text-sm py-3 px-4 focus:outline-none font-medium"
+                      id="zone-select-field"
+                    >
+                      {zones.map((zone, idx) => (
+                        <option key={idx} value={zone}>{zone}</option>
+                      ))}
+                    </select>
+                  </div>
+
+                  <div className="mt-5 flex flex-wrap gap-2" id="hero-category-pills">
+                    {categories.filter(c => c !== "Todos").map((cat, idx) => {
+                      const isActive = selectedCategory === cat;
+                      const color = categoryColorVar(cat);
+                      return (
+                        <button
+                          key={idx}
+                          onClick={() => setSelectedCategory(isActive ? "Todos" : cat)}
+                          className="inline-flex items-center gap-1.5 rounded-chip px-3 py-1.5 text-[12px] font-semibold border transition-colors"
+                          style={
+                            isActive
+                              ? { background: color, borderColor: color, color: "white" }
+                              : {
+                                  background: `color-mix(in srgb, ${color} 12%, white)`,
+                                  borderColor: `color-mix(in srgb, ${color} 30%, white)`,
+                                  color: "var(--color-ink)",
+                                }
+                          }
+                        >
+                          <span
+                            className="w-1.5 h-1.5 rounded-full shrink-0"
+                            style={{ background: isActive ? "white" : color }}
+                          />
+                          {cat}
+                        </button>
+                      );
+                    })}
+                  </div>
                 </div>
               </section>
 
-              {showSafetyBanner && !currentUser && (
-                <div
-                  className="border-l-2 border-accent bg-card pl-4 pr-5 py-3.5 mb-8 flex flex-col md:flex-row md:items-center justify-between gap-3"
-                  id="safety-restriction-warning"
-                >
-                  <p className="text-[13px] text-ink-soft leading-relaxed max-w-2xl">
-                    Los datos de contacto quedan reservados para la comunidad registrada.
-                    Crea una cuenta gratuita para verlos y para poder escribir.
-                  </p>
-
-                  <div className="flex items-center gap-4 shrink-0">
-                    <button
-                      onClick={() => setShowAuthModal(true)}
-                      className="text-xs font-medium text-accent hover:text-accent-hover underline underline-offset-2"
-                    >
-                      Entrar y ver los datos
-                    </button>
-                    <button
-                      onClick={() => setShowSafetyBanner(false)}
-                      className="text-xs text-ink-faint hover:text-ink-soft"
-                    >
-                      Ocultar
-                    </button>
-                  </div>
-                </div>
-              )}
-
-              <div className="grid grid-cols-1 lg:grid-cols-[200px_1fr] gap-10" id="directory-content-sections">
-
-                <aside className="space-y-8">
-                  <div>
-                    <h3 className="font-display italic text-sm text-ink-soft mb-3">Rubros</h3>
-                    <nav className="flex flex-col text-[13px]" id="category-filter-links">
-                      {categories.map((cat, idx) => (
-                        <button
-                          key={idx}
-                          onClick={() => setSelectedCategory(cat)}
-                          className={`w-full text-left py-1.5 border-l-2 pl-3 flex items-center justify-between transition-colors ${
-                            selectedCategory === cat
-                              ? "border-accent text-ink font-medium"
-                              : "border-transparent text-ink-soft hover:text-ink hover:border-rule-strong"
-                          }`}
-                        >
-                          <span>{cat}</span>
-                          <span className="text-[11px] text-ink-faint tabular-nums">
-                            {cat === "Todos"
-                              ? businesses.length
-                              : businesses.filter(b => b.category === cat).length}
-                          </span>
-                        </button>
-                      ))}
-                    </nav>
-                  </div>
-
-                  <div className="border border-rule p-4" id="integrity-panel">
-                    <div className="flex items-center gap-1.5 mb-2">
-                      <ShieldCheck className="w-3.5 h-3.5 text-verified shrink-0" />
-                      <h4 className="font-display italic text-sm text-ink">Compromiso de integridad</h4>
-                    </div>
-                    <p className="text-[12px] text-ink-soft leading-relaxed">
-                      Cada persona que se registra firma un acuerdo de honestidad y trato justo.
-                      Por eso el contacto queda protegido hasta que alguien entra con su cuenta:
-                      así sabemos quién contacta a quién.
+              <div className="max-w-6xl mx-auto px-5 md:px-8 py-8">
+                {showSafetyBanner && !currentUser && (
+                  <div
+                    className="rounded-2xl bg-brand-soft border border-brand/20 pl-4 pr-5 py-3.5 mb-8 flex flex-col md:flex-row md:items-center justify-between gap-3"
+                    id="safety-restriction-warning"
+                  >
+                    <p className="text-[13px] text-ink leading-relaxed max-w-2xl">
+                      Los datos de contacto quedan reservados para la comunidad registrada.
+                      Crea una cuenta gratuita para verlos y para poder escribir.
                     </p>
-                  </div>
-                </aside>
 
-                <div id="listings-section">
-                  <div className="flex justify-between items-end gap-4 border-b border-rule pb-3 mb-1" id="listings-grid-header">
-                    <div>
-                      <h2 className="font-display text-lg text-ink">
-                        {selectedCategory === "Todos" ? "Todas las entradas" : selectedCategory}
-                      </h2>
-                      <p className="text-xs text-ink-faint mt-0.5">
-                        {filteredBusinesses.length} {filteredBusinesses.length === 1 ? "resultado" : "resultados"} en {selectedZone === "Todas" ? "todas las zonas" : selectedZone}
+                    <div className="flex items-center gap-4 shrink-0">
+                      <button
+                        onClick={() => setShowAuthModal(true)}
+                        className="text-xs font-semibold text-brand hover:text-brand-hover underline underline-offset-2"
+                      >
+                        Entrar y ver los datos
+                      </button>
+                      <button
+                        onClick={() => setShowSafetyBanner(false)}
+                        className="text-xs text-ink-faint hover:text-ink-soft"
+                      >
+                        Ocultar
+                      </button>
+                    </div>
+                  </div>
+                )}
+
+                <div className="grid grid-cols-1 lg:grid-cols-[220px_1fr] gap-10" id="directory-content-sections">
+
+                  <aside className="space-y-6">
+                    <div className="bg-surface border border-rule rounded-2xl p-4">
+                      <h3 className="text-xs font-bold uppercase tracking-wide text-ink-faint mb-3">Rubros</h3>
+                      <nav className="flex flex-col gap-0.5 text-[13px]" id="category-filter-links">
+                        {categories.map((cat, idx) => {
+                          const isActive = selectedCategory === cat;
+                          const color = cat === "Todos" ? "var(--color-brand)" : categoryColorVar(cat);
+                          return (
+                            <button
+                              key={idx}
+                              onClick={() => setSelectedCategory(cat)}
+                              className={`w-full text-left py-2 px-2.5 rounded-xl flex items-center justify-between gap-2 transition-colors ${
+                                isActive ? "bg-page font-semibold text-ink" : "text-ink-soft hover:bg-page"
+                              }`}
+                            >
+                              <span className="flex items-center gap-2 min-w-0">
+                                <span className="w-2 h-2 rounded-full shrink-0" style={{ background: color }} />
+                                <span className="truncate">{cat}</span>
+                              </span>
+                              <span className="text-[11px] text-ink-faint tabular-nums shrink-0">
+                                {cat === "Todos"
+                                  ? businesses.length
+                                  : businesses.filter(b => b.category === cat).length}
+                              </span>
+                            </button>
+                          );
+                        })}
+                      </nav>
+                    </div>
+
+                    <div className="bg-good-soft border border-good/20 rounded-2xl p-4" id="integrity-panel">
+                      <div className="flex items-center gap-1.5 mb-2">
+                        <ShieldCheck className="w-4 h-4 text-good shrink-0" />
+                        <h4 className="text-sm font-bold text-ink">Compromiso de integridad</h4>
+                      </div>
+                      <p className="text-[12px] text-ink-soft leading-relaxed">
+                        Cada persona que se registra firma un acuerdo de honestidad y trato justo.
+                        Por eso el contacto queda protegido hasta que alguien entra con su cuenta:
+                        así sabemos quién contacta a quién.
                       </p>
                     </div>
+                  </aside>
 
-                    {currentUser && currentUser.userType === "entrepreneur" && (
-                      <button
-                        onClick={() => setShowDashboard(true)}
-                        className="text-xs font-medium text-accent hover:text-accent-hover underline underline-offset-2 shrink-0"
-                        id="grid-add-business-cta"
-                      >
-                        {businesses.some(b => b.ownerId === currentUser.id) ? "Editar mi negocio" : "Publicar mi negocio"}
-                      </button>
+                  <div id="listings-section">
+                    <div className="flex justify-between items-end gap-4 pb-4 mb-5" id="listings-grid-header">
+                      <div>
+                        <h2 className="text-xl font-extrabold text-ink">
+                          {selectedCategory === "Todos" ? "Todos los negocios" : selectedCategory}
+                        </h2>
+                        <p className="text-xs text-ink-faint mt-0.5">
+                          {filteredBusinesses.length} {filteredBusinesses.length === 1 ? "resultado" : "resultados"} en {selectedZone === "Todas" ? "todas las zonas" : selectedZone}
+                        </p>
+                      </div>
+
+                      {currentUser && currentUser.userType === "entrepreneur" && (
+                        <button
+                          onClick={() => setShowDashboard(true)}
+                          className="text-xs font-semibold text-brand hover:text-brand-hover underline underline-offset-2 shrink-0"
+                          id="grid-add-business-cta"
+                        >
+                          {businesses.some(b => b.ownerId === currentUser.id) ? "Editar mi negocio" : "Publicar mi negocio"}
+                        </button>
+                      )}
+                    </div>
+
+                    {filteredBusinesses.length === 0 ? (
+                      <div className="text-center py-16 px-6 bg-surface border border-dashed border-rule rounded-2xl" id="listings-empty-pane">
+                        <h4 className="text-lg font-bold text-ink mb-1.5">No hay coincidencias</h4>
+                        <p className="text-[13px] text-ink-soft max-w-sm mx-auto leading-relaxed mb-4">
+                          Prueba con otro rubro, otra zona, u otra palabra. También puedes quitar
+                          todos los filtros de una vez.
+                        </p>
+                        <button
+                          onClick={() => { setSearchQuery(""); setSelectedCategory("Todos"); setSelectedZone("Todas"); }}
+                          className="text-xs font-semibold text-brand hover:text-brand-hover underline underline-offset-2"
+                        >
+                          Quitar filtros
+                        </button>
+                      </div>
+                    ) : (
+                      <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-5" id="businesses-card-layout-grid">
+                        {filteredBusinesses.map((b) => (
+                          <BusinessCard
+                            key={b.id}
+                            business={b}
+                            onClick={() => setSelectedBusiness(b)}
+                          />
+                        ))}
+                      </div>
                     )}
                   </div>
-
-                  {filteredBusinesses.length === 0 ? (
-                    <div className="text-center py-16 px-6" id="listings-empty-pane">
-                      <h4 className="font-display text-lg text-ink mb-1.5">No hay coincidencias</h4>
-                      <p className="text-[13px] text-ink-soft max-w-sm mx-auto leading-relaxed mb-4">
-                        Prueba con otro rubro, otra zona, u otra palabra. También puedes quitar
-                        todos los filtros de una vez.
-                      </p>
-                      <button
-                        onClick={() => { setSearchQuery(""); setSelectedCategory("Todos"); setSelectedZone("Todas"); }}
-                        className="text-xs font-medium text-accent hover:text-accent-hover underline underline-offset-2"
-                      >
-                        Quitar filtros
-                      </button>
-                    </div>
-                  ) : (
-                    <div className="flex flex-col" id="businesses-card-layout-grid">
-                      {filteredBusinesses.map((b, i) => (
-                        <BusinessCard
-                          key={b.id}
-                          business={b}
-                          index={i}
-                          onClick={() => setSelectedBusiness(b)}
-                        />
-                      ))}
-                    </div>
-                  )}
                 </div>
               </div>
             </div>
@@ -488,19 +530,19 @@ export default function App() {
         )}
       </AnimatePresence>
 
-      <footer className="border-t border-rule bg-ink text-paper/70 text-xs py-10 mt-16" id="footer-directory-credits">
+      <footer className="border-t border-rule bg-ink text-white/70 text-xs py-10 mt-16" id="footer-directory-credits">
         <div className="max-w-6xl mx-auto px-5 md:px-8 grid grid-cols-1 md:grid-cols-3 gap-8">
           <div>
-            <span className="font-display text-base text-paper">Directorio Cristiano</span>
-            <p className="text-paper/60 leading-relaxed max-w-xs mt-2">
+            <span className="text-base font-extrabold text-white">Directorio Cristiano</span>
+            <p className="text-white/60 leading-relaxed max-w-xs mt-2">
               Conecta, favorece y sostiene el trabajo de comerciantes y profesionales de la
               comunidad, bajo un mismo acuerdo de honestidad y trato justo.
             </p>
           </div>
 
           <div>
-            <h4 className="text-paper font-medium mb-2">Compromiso</h4>
-            <ul className="space-y-1 text-paper/60">
+            <h4 className="text-white font-semibold mb-2">Compromiso</h4>
+            <ul className="space-y-1 text-white/60">
               <li>Acuerdo de honestidad</li>
               <li>Contacto reservado hasta iniciar sesión</li>
               <li>Reseñas solo de la comunidad registrada</li>
@@ -508,11 +550,11 @@ export default function App() {
           </div>
 
           <div>
-            <h4 className="text-paper font-medium mb-2">Acerca del registro</h4>
-            <p className="text-paper/60 leading-relaxed">
+            <h4 className="text-white font-semibold mb-2">Acerca del directorio</h4>
+            <p className="text-white/60 leading-relaxed">
               Iniciativa de digitalización cooperativa para emprendedores y pymes locales.
             </p>
-            <p className="text-paper/40 mt-2">
+            <p className="text-white/40 mt-2">
               &copy; {new Date().getFullYear()} Directorio Cristiano.
             </p>
           </div>
