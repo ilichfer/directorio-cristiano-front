@@ -1,0 +1,482 @@
+import React, { useState } from "react";
+import { Business, User, Review } from "../types";
+import {
+  X, MapPin, Phone, Mail, Star, Lock,
+  Calendar, Send
+} from "lucide-react";
+import { motion } from "motion/react";
+import ValueBadges from "./ValueBadges";
+
+interface DetailModalProps {
+  business: Business;
+  currentUser: User | null;
+  onClose: () => void;
+  onTriggerAuth: () => void;
+  onAddReview: (businessId: string, review: Review) => void;
+}
+
+function RedactedLine({ width }: { width: string }) {
+  return <span className="inline-block h-3 bg-ink/80" style={{ width }} />;
+}
+
+export default function BusinessDetailModal({
+  business,
+  currentUser,
+  onClose,
+  onTriggerAuth,
+  onAddReview
+}: DetailModalProps) {
+  const [activeTab, setActiveTab] = useState<"services" | "about" | "reviews">("services");
+
+  const [authorName, setAuthorName] = useState(currentUser?.displayName || "");
+  const [comment, setComment] = useState("");
+  const [honestyRating, setHonestyRating] = useState(5);
+  const [qualityRating, setQualityRating] = useState(5);
+  const [punctualityRating, setPunctualityRating] = useState(5);
+  const [kindnessRating, setKindnessRating] = useState(5);
+  const [showReviewForm, setShowReviewForm] = useState(false);
+  const [reviewError, setReviewError] = useState("");
+  const [reviewSuccess, setReviewSuccess] = useState("");
+
+  const reviewsList = business.reviews || [];
+  const reviewsCount = business.reviewsCount ?? reviewsList.length;
+
+  const handleReviewSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!comment.trim()) {
+      setReviewError("Escribe un comentario para tu testimonio.");
+      return;
+    }
+    setReviewError("");
+
+    const totalOverall = (honestyRating + qualityRating + punctualityRating + kindnessRating) / 4;
+
+    const newReview: Review = {
+      id: "rev_" + Date.now().toString(),
+      businessId: business.id,
+      authorName: authorName || "Miembro de la comunidad",
+      rating: Number(totalOverall.toFixed(1)),
+      comment,
+      date: new Date().toISOString().split("T")[0],
+      honesty: honestyRating,
+      quality: qualityRating,
+      punctuality: punctualityRating,
+      kindness: kindnessRating,
+      verifiedClient: true
+    };
+
+    onAddReview(business.id, newReview);
+    setReviewSuccess("Testimonio publicado.");
+    setComment("");
+    setTimeout(() => {
+      setReviewSuccess("");
+      setShowReviewForm(false);
+    }, 1400);
+  };
+
+  const avgMetrics = React.useMemo(() => {
+    if (reviewsList.length === 0) {
+      return { honesty: 0, quality: 0, punctuality: 0, kindness: 0 };
+    }
+    const sums = reviewsList.reduce(
+      (acc, r) => {
+        acc.honesty += r.honesty;
+        acc.quality += r.quality;
+        acc.punctuality += r.punctuality;
+        acc.kindness += r.kindness;
+        return acc;
+      },
+      { honesty: 0, quality: 0, punctuality: 0, kindness: 0 }
+    );
+    const count = reviewsList.length;
+    return {
+      honesty: Number((sums.honesty / count).toFixed(1)),
+      quality: Number((sums.quality / count).toFixed(1)),
+      punctuality: Number((sums.punctuality / count).toFixed(1)),
+      kindness: Number((sums.kindness / count).toFixed(1))
+    };
+  }, [reviewsList]);
+
+  const tabs: { id: typeof activeTab; label: string }[] = [
+    { id: "services", label: "Servicios" },
+    { id: "about", label: "Historia" },
+    { id: "reviews", label: `Testimonios (${reviewsCount})` },
+  ];
+
+  return (
+    <div
+      className="fixed inset-0 bg-ink/50 flex items-center justify-center p-4 z-40 overflow-y-auto"
+      id={`business-detail-modal-${business.id}`}
+    >
+      <motion.div
+        initial={{ opacity: 0, y: 24, scale: 0.98 }}
+        animate={{ opacity: 1, y: 0, scale: 1 }}
+        transition={{ duration: 0.28, ease: "easeOut" }}
+        className="bg-card w-full max-w-4xl relative my-8 border border-rule-strong flex flex-col max-h-[90vh]"
+        id="detail-modal-card"
+      >
+        <div className="border-b border-rule p-6 flex flex-col sm:flex-row gap-5 shrink-0">
+          <div className="w-24 h-24 sm:w-32 sm:h-32 border border-rule shrink-0 bg-paper overflow-hidden">
+            <img
+              src={business.coverUrl || "https://images.unsplash.com/photo-1486406146926-c627a92ad1ab?auto=format&fit=crop&q=80&w=400"}
+              alt={business.name}
+              referrerPolicy="no-referrer"
+              className="w-full h-full object-cover"
+            />
+          </div>
+
+          <div className="flex-1 min-w-0">
+            <div className="flex items-start justify-between gap-3">
+              <div className="min-w-0">
+                <span className="text-xs text-ink-faint">{business.category}</span>
+                <h1 className="font-display text-2xl text-ink leading-tight mt-0.5">
+                  {business.name}
+                </h1>
+                {business.slogan && (
+                  <p className="font-display italic text-sm text-ink-soft mt-1">
+                    &ldquo;{business.slogan}&rdquo;
+                  </p>
+                )}
+              </div>
+
+              <button
+                onClick={onClose}
+                className="text-ink-soft hover:text-accent p-1 shrink-0"
+                id="close-detail-modal"
+              >
+                <X className="w-5 h-5" />
+              </button>
+            </div>
+
+            <div className="flex flex-wrap items-center gap-x-4 gap-y-1.5 text-[13px] text-ink-soft mt-3">
+              <span className="flex items-center gap-1 font-medium text-ink">
+                <Star className="w-3.5 h-3.5 text-gold fill-gold" />
+                {business.rating > 0 ? business.rating.toFixed(1) : "Sin puntuación aún"}
+                <span className="text-ink-faint font-normal">({reviewsCount} testimonios)</span>
+              </span>
+              <span className="flex items-center gap-1">
+                <MapPin className="w-3.5 h-3.5 text-ink-faint" />
+                {business.zone}
+              </span>
+              <span>{business.ownerName}</span>
+            </div>
+          </div>
+        </div>
+
+        <div className="overflow-y-auto flex-1 p-6 grid grid-cols-1 lg:grid-cols-3 gap-8" id="detail-modal-body">
+          <div className="lg:col-span-2 space-y-6">
+            <div className="flex gap-5 border-b border-rule" id="tab-nav">
+              {tabs.map((tab) => (
+                <button
+                  key={tab.id}
+                  onClick={() => setActiveTab(tab.id)}
+                  className={`pb-2.5 text-[13px] font-medium border-b-2 -mb-px transition-colors ${
+                    activeTab === tab.id
+                      ? "border-accent text-ink"
+                      : "border-transparent text-ink-faint hover:text-ink-soft"
+                  }`}
+                >
+                  {tab.label}
+                </button>
+              ))}
+            </div>
+
+            <div className="min-h-56" id="tab-content-container">
+              {activeTab === "services" && (
+                <div className="space-y-4" id="services-tab-pane">
+                  {business.services.length === 0 ? (
+                    <p className="text-sm text-ink-faint italic">No hay servicios cargados todavía.</p>
+                  ) : (
+                    <div className="divide-y divide-rule border-t border-b border-rule">
+                      {business.services.map((service, idx) => (
+                        <div key={idx} className="py-3.5 flex justify-between items-start gap-4">
+                          <div className="min-w-0">
+                            <h4 className="text-sm font-medium text-ink">{service.name}</h4>
+                            {service.description && (
+                              <p className="text-[13px] text-ink-soft mt-0.5 leading-relaxed">
+                                {service.description}
+                              </p>
+                            )}
+                          </div>
+                          {service.price && (
+                            <span className="text-sm font-medium text-ink shrink-0">{service.price}</span>
+                          )}
+                        </div>
+                      ))}
+                    </div>
+                  )}
+                </div>
+              )}
+
+              {activeTab === "about" && (
+                <div className="space-y-4 text-sm text-ink-soft leading-relaxed" id="about-tab-pane">
+                  <p className="whitespace-pre-line">{business.description}</p>
+                  <div className="grid grid-cols-2 gap-4 pt-4 border-t border-rule text-[13px]">
+                    <div>
+                      <span className="block text-ink-faint">Responsable</span>
+                      <span className="text-ink">{business.ownerName}</span>
+                    </div>
+                    <div>
+                      <span className="block text-ink-faint">Zona</span>
+                      <span className="text-ink">{business.zone}</span>
+                    </div>
+                  </div>
+                </div>
+              )}
+
+              {activeTab === "reviews" && (
+                <div className="space-y-6" id="reviews-tab-pane">
+                  <div className="flex justify-between items-center">
+                    <p className="text-[13px] text-ink-soft">
+                      Comparte tu experiencia después de contratar este servicio.
+                    </p>
+                    {currentUser && (
+                      <button
+                        onClick={() => setShowReviewForm(!showReviewForm)}
+                        className="text-[13px] font-medium text-accent hover:text-accent-hover underline underline-offset-2 shrink-0"
+                        id="toggle-write-review"
+                      >
+                        {showReviewForm ? "Ocultar formulario" : "Escribir testimonio"}
+                      </button>
+                    )}
+                  </div>
+
+                  {showReviewForm && currentUser && (
+                    <form onSubmit={handleReviewSubmit} className="border border-rule p-5 space-y-4" id="review-write-form-container">
+                      {reviewError && <p className="text-[13px] text-danger">{reviewError}</p>}
+                      {reviewSuccess && <p className="text-[13px] text-verified">{reviewSuccess}</p>}
+
+                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        {[
+                          { label: "Honestidad", value: honestyRating, set: setHonestyRating },
+                          { label: "Calidad", value: qualityRating, set: setQualityRating },
+                          { label: "Puntualidad", value: punctualityRating, set: setPunctualityRating },
+                          { label: "Trato", value: kindnessRating, set: setKindnessRating },
+                        ].map((m) => (
+                          <div key={m.label}>
+                            <div className="flex justify-between text-[12px] text-ink-soft mb-1">
+                              <span>{m.label}</span>
+                              <span className="font-medium text-ink">{m.value} / 5</span>
+                            </div>
+                            <input
+                              type="range" min="1" max="5" step="1"
+                              value={m.value}
+                              onChange={(e) => m.set(Number(e.target.value))}
+                              className="w-full accent-accent"
+                            />
+                          </div>
+                        ))}
+                      </div>
+
+                      <div>
+                        <label className="block text-[12px] text-ink-soft mb-1">Tu nombre</label>
+                        <input
+                          type="text"
+                          value={authorName}
+                          onChange={(e) => setAuthorName(e.target.value)}
+                          placeholder="Nombre visible"
+                          className="w-full bg-transparent border border-rule py-2 px-3 text-sm focus:outline-none focus:border-ink"
+                        />
+                      </div>
+
+                      <div>
+                        <label className="block text-[12px] text-ink-soft mb-1">Tu testimonio</label>
+                        <textarea
+                          rows={3}
+                          value={comment}
+                          onChange={(e) => setComment(e.target.value)}
+                          placeholder="Cuenta cómo fue el trato, la calidad y el cumplimiento de precio."
+                          className="w-full bg-transparent border border-rule py-2 px-3 text-sm focus:outline-none focus:border-ink"
+                        />
+                      </div>
+
+                      <div className="flex justify-end">
+                        <button
+                          type="submit"
+                          className="bg-ink hover:bg-accent text-paper font-medium text-[13px] px-4 py-2.5 flex items-center gap-1.5 transition-colors"
+                        >
+                          <Send className="w-3.5 h-3.5" />
+                          <span>Publicar testimonio</span>
+                        </button>
+                      </div>
+                    </form>
+                  )}
+
+                  <div className="divide-y divide-rule" id="testimonials-list">
+                    {reviewsList.length === 0 ? (
+                      <p className="text-sm text-ink-faint italic py-6 text-center">
+                        Todavía no hay testimonios. Si ya contrataste este servicio, sé el primero en dejar uno.
+                      </p>
+                    ) : (
+                      reviewsList.map((r, i) => (
+                        <div key={i} className="py-4 space-y-2">
+                          <div className="flex justify-between items-start gap-3">
+                            <div>
+                              <span className="text-sm font-medium text-ink">{r.authorName}</span>
+                              {r.verifiedClient && (
+                                <span className="ml-1.5 text-[10px] text-verified">· cliente verificado</span>
+                              )}
+                              <span className="flex items-center gap-1 text-[11px] text-ink-faint mt-0.5">
+                                <Calendar className="w-3 h-3" />
+                                {r.date || r.createdAt?.split("T")[0]}
+                              </span>
+                            </div>
+                            <span className="flex items-center gap-1 text-sm font-medium text-ink shrink-0">
+                              <Star className="w-3.5 h-3.5 text-gold fill-gold" />
+                              {r.rating.toFixed(1)}
+                            </span>
+                          </div>
+
+                          <p className="font-display italic text-[15px] text-ink-soft leading-relaxed">
+                            &ldquo;{r.comment}&rdquo;
+                          </p>
+
+                          <div className="flex flex-wrap gap-x-4 gap-y-1 text-[11px] text-ink-faint pt-1">
+                            <span>Honestidad {r.honesty}/5</span>
+                            <span>Calidad {r.quality}/5</span>
+                            <span>Puntualidad {r.punctuality}/5</span>
+                            <span>Trato {r.kindness}/5</span>
+                          </div>
+                        </div>
+                      ))
+                    )}
+                  </div>
+                </div>
+              )}
+            </div>
+          </div>
+
+          <div className="space-y-6">
+            {business.values.length > 0 && (
+              <div>
+                <h4 className="font-display italic text-sm text-ink mb-2.5">Valores declarados</h4>
+                <ValueBadges values={business.values} size="md" />
+              </div>
+            )}
+
+            <div>
+              <h4 className="font-display italic text-sm text-ink mb-3">Puntuación por criterio</h4>
+              <div className="space-y-3">
+                {[
+                  { label: "Honestidad", value: avgMetrics.honesty, color: "bg-verified" },
+                  { label: "Calidad", value: avgMetrics.quality, color: "bg-gold" },
+                  { label: "Puntualidad", value: avgMetrics.punctuality, color: "bg-ink" },
+                  { label: "Trato", value: avgMetrics.kindness, color: "bg-accent" },
+                ].map((m) => (
+                  <div key={m.label}>
+                    <div className="flex justify-between text-[12px] text-ink-soft mb-1">
+                      <span>{m.label}</span>
+                      <span className="text-ink font-medium">{m.value || "—"}</span>
+                    </div>
+                    <div className="w-full bg-rule h-1">
+                      <div className={`${m.color} h-full`} style={{ width: `${(m.value / 5) * 100}%` }} />
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
+
+            <div className="border border-rule p-4.5" id="contact-details-box">
+              <h4 className="font-display italic text-sm text-ink mb-3">Contacto</h4>
+
+              {currentUser ? (
+                <div className="space-y-3.5 text-sm" id="contacts-unlocked">
+                  <div className="flex items-start gap-2.5">
+                    <Phone className="w-4 h-4 text-ink-faint shrink-0 mt-0.5" />
+                    <div>
+                      <span className="block text-[11px] text-ink-faint">Teléfono</span>
+                      <a href={`tel:${business.contactPhone}`} className="text-accent hover:text-accent-hover font-medium">
+                        {business.contactPhone}
+                      </a>
+                    </div>
+                  </div>
+
+                  <div className="flex items-start gap-2.5">
+                    <Send className="w-4 h-4 text-ink-faint shrink-0 mt-0.5" />
+                    <div>
+                      <span className="block text-[11px] text-ink-faint">WhatsApp</span>
+                      <a
+                        href={business.contactWhatsapp}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="text-accent hover:text-accent-hover font-medium"
+                      >
+                        Enviar mensaje
+                      </a>
+                    </div>
+                  </div>
+
+                  <div className="flex items-start gap-2.5">
+                    <Mail className="w-4 h-4 text-ink-faint shrink-0 mt-0.5" />
+                    <div>
+                      <span className="block text-[11px] text-ink-faint">Correo</span>
+                      <a href={`mailto:${business.contactEmail}`} className="text-accent hover:text-accent-hover font-medium break-all">
+                        {business.contactEmail}
+                      </a>
+                    </div>
+                  </div>
+
+                  <div className="flex items-start gap-2.5">
+                    <MapPin className="w-4 h-4 text-ink-faint shrink-0 mt-0.5" />
+                    <div>
+                      <span className="block text-[11px] text-ink-faint">Dirección</span>
+                      <p className="text-ink leading-snug">{business.contactAddress}</p>
+                    </div>
+                  </div>
+
+                  {business.contactWebsite && (
+                    <div className="pt-1">
+                      <a
+                        href={business.contactWebsite}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="text-accent hover:text-accent-hover font-medium text-[13px] underline underline-offset-2"
+                      >
+                        Visitar sitio web
+                      </a>
+                    </div>
+                  )}
+                </div>
+              ) : (
+                <div id="contacts-locked">
+                  <div className="space-y-3.5 opacity-70" aria-hidden="true">
+                    <div className="flex items-center gap-2.5">
+                      <Phone className="w-4 h-4 text-ink-faint shrink-0" />
+                      <RedactedLine width="60%" />
+                    </div>
+                    <div className="flex items-center gap-2.5">
+                      <Mail className="w-4 h-4 text-ink-faint shrink-0" />
+                      <RedactedLine width="75%" />
+                    </div>
+                    <div className="flex items-center gap-2.5">
+                      <MapPin className="w-4 h-4 text-ink-faint shrink-0" />
+                      <RedactedLine width="85%" />
+                    </div>
+                  </div>
+
+                  <div className="mt-4 pt-4 border-t border-rule flex flex-col items-start gap-2">
+                    <span className="flex items-center gap-1.5 text-[13px] text-ink">
+                      <Lock className="w-3.5 h-3.5 text-ink-faint" />
+                      Contacto reservado
+                    </span>
+                    <p className="text-[12px] text-ink-soft leading-relaxed">
+                      Inicia sesión para ver el teléfono, WhatsApp, correo y dirección de este
+                      negocio.
+                    </p>
+                    <button
+                      onClick={onTriggerAuth}
+                      className="mt-1 bg-ink hover:bg-accent text-paper font-medium text-[13px] py-2.5 px-4 transition-colors"
+                      id="unlock-trigger"
+                    >
+                      Entrar y ver los datos
+                    </button>
+                  </div>
+                </div>
+              )}
+            </div>
+          </div>
+        </div>
+      </motion.div>
+    </div>
+  );
+}

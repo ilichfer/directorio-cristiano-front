@@ -19,3 +19,12 @@ View your app in AI Studio: https://ai.studio/apps/b0797de1-c069-4a82-b332-a0111
 3. Run the app:
    `npm run dev`
 # directorio-cristiano-front
+
+## Login con Google
+
+El botón "Continuar con Google" del login usa la vía real solo si `VITE_GOOGLE_CLIENT_ID`
+está definido (ver `.env.example`); si está vacío, muestra una vía de demostración rotulada
+como tal. Instrucciones para crear el Client ID en Google Cloud Console y activar el login
+real: ver `../directorio-cristiano-backend/README.md` y
+`../specs/001-redesign-google-login/quickstart.md`.
+

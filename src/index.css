@@ -1,0 +1,68 @@
+@import "tailwindcss";
+@import "@fontsource/newsreader/400.css";
+@import "@fontsource/newsreader/500.css";
+@import "@fontsource/newsreader/600.css";
+@import "@fontsource/newsreader/400-italic.css";
+@import "@fontsource/newsreader/500-italic.css";
+@import "@fontsource/archivo/400.css";
+@import "@fontsource/archivo/500.css";
+@import "@fontsource/archivo/600.css";
+@import "@fontsource/archivo/700.css";
+
+/*
+  Directorio Cristiano — tokens de diseño.
+  Concepto: registro/ficha de oficios de la comunidad. Sin gradientes,
+  sin iconos-en-caja, sin blur decorativo. Ver
+  .specify/memory/constitution.md (principio III) y
+  specs/001-redesign-google-login/research.md.
+*/
+@theme {
+  --color-paper: #f2eee4;
+  --color-card: #fbf9f2;
+  --color-ink: #20261f;
+  --color-ink-soft: #5c6152;
+  --color-ink-faint: #8a8d7c;
+  --color-rule: #cbc2ac;
+  --color-rule-strong: #a89d7e;
+
+  --color-accent: #8b3a2b;
+  --color-accent-hover: #722e21;
+  --color-accent-soft: #f1e3dc;
+
+  --color-gold: #a5822c;
+  --color-gold-soft: #f3e9d2;
+
+  --color-verified: #2e5233;
+  --color-verified-soft: #e3ebe1;
+
+  --color-danger: #b3261e;
+  --color-danger-soft: #f7e3e0;
+
+  --font-display: "Newsreader", Georgia, "Times New Roman", serif;
+  --font-ui: "Archivo", "Helvetica Neue", Arial, sans-serif;
+
+  --radius-sm: 3px;
+  --radius-md: 5px;
+}
+
+@layer base {
+  body {
+    background-color: var(--color-paper);
+    color: var(--color-ink);
+    font-family: var(--font-ui);
+  }
+
+  ::selection {
+    background-color: var(--color-accent);
+    color: var(--color-card);
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-accent);
+    outline-offset: 2px;
+  }
+
+  .font-display {
+    font-family: var(--font-display);
+  }
+}
