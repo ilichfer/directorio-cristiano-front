@@ -1,15 +1,16 @@
 import React, { useState, useEffect } from "react";
 import { User, Business, Review } from "./types";
-import { Search, ShieldCheck, LogOut, Settings, Loader2, HeartHandshake } from "lucide-react";
+import { Search, ShieldCheck, LogOut, Store, Loader2, HeartHandshake } from "lucide-react";
 import BusinessCard from "./components/BusinessCard";
 import { categoryColorVar } from "./lib/categoryColor";
 import BusinessDetailModal from "./components/BusinessDetailModal";
 import AuthModal from "./components/AuthModal";
+import EntrepreneurAgreementModal from "./components/EntrepreneurAgreementModal";
 import EntrepreneurDashboard from "./components/EntrepreneurDashboard";
 import { motion, AnimatePresence } from "motion/react";
 import { businessService } from "./services/businesses";
 import { categoryService } from "./services/categories";
-import { authService } from "./services/auth";
+import { authService, profileToUser } from "./services/auth";
 
 const DEFAULT_CATEGORIES = [
   "Todos", "Servicios Profesionales", "Construcción y Hogar",
@@ -34,7 +35,10 @@ export default function App() {
 
   const [selectedBusiness, setSelectedBusiness] = useState<Business | null>(null);
   const [showAuthModal, setShowAuthModal] = useState(false);
+  // Ficha desde la que se pidió iniciar sesión: se reabre al cerrar el login.
+  const [authReturnBusiness, setAuthReturnBusiness] = useState<Business | null>(null);
   const [showDashboard, setShowDashboard] = useState(false);
+  const [showAgreementModal, setShowAgreementModal] = useState(false);
   const [showSafetyBanner, setShowSafetyBanner] = useState(true);
 
   useEffect(() => {
@@ -68,18 +72,7 @@ export default function App() {
       if (token) {
         try {
           const profile = await authService.getProfile();
-          setCurrentUser({
-            id: profile.id,
-            email: profile.email,
-            displayName: profile.displayName,
-            userType: profile.userType,
-            isVerified: profile.isVerified,
-            pastoralVerification: profile.pastoralVerification,
-            verificationStep: profile.verificationStep as any,
-            church: profile.church || undefined,
-            pastorName: profile.pastorName || undefined,
-            authProvider: profile.authProvider,
-          });
+          setCurrentUser(profileToUser(profile));
         } catch {
           localStorage.removeItem("auth_token");
           localStorage.removeItem("refresh_token");
@@ -114,11 +107,12 @@ export default function App() {
       sortOrder: s.sortOrder,
     })),
     reviewsCount: b.reviewsCount || 0,
-    contactPhone: b.contactPhone,
-    contactWhatsapp: b.contactWhatsapp,
-    contactEmail: b.contactEmail,
-    contactWebsite: b.contactWebsite,
-    contactAddress: b.contactAddress,
+    // Sin sesión el backend los manda en null (contactLocked); la ficha los muestra bloqueados.
+    contactPhone: b.contactPhone ?? "",
+    contactWhatsapp: b.contactWhatsapp ?? "",
+    contactEmail: b.contactEmail ?? "",
+    contactWebsite: b.contactWebsite ?? undefined,
+    contactAddress: b.contactAddress ?? "",
     createdAt: b.createdAt,
   });
 
@@ -138,9 +132,35 @@ export default function App() {
     verifiedClient: r.verifiedClient,
   });
 
-  const handleAuthSuccess = (user: User) => {
+  // Los contactos solo llegan con sesión iniciada (FR-026): al entrar o salir hay que recargar el
+  // listado para no quedarse con la copia sin contactos (o, al salir, con la copia que sí los tiene).
+  const reloadBusinesses = async (): Promise<Business[]> => {
+    const bizData = await businessService.getAll({ page: 0, size: 50 });
+    const mapped = bizData.content.map(mapBusinessResponse);
+    setBusinesses(mapped);
+    return mapped;
+  };
+
+  const handleAuthSuccess = async (user: User) => {
     setCurrentUser(user);
+    const returnTo = authReturnBusiness;
+    closeAuthModal();
+    try {
+      const fresh = await reloadBusinesses();
+      if (returnTo) {
+        setSelectedBusiness(fresh.find(b => b.id === returnTo.id) ?? returnTo);
+      }
+    } catch (err) {
+      console.error("Error reloading businesses", err);
+    }
+  };
+
+  const closeAuthModal = () => {
     setShowAuthModal(false);
+    if (authReturnBusiness) {
+      setSelectedBusiness(authReturnBusiness);
+      setAuthReturnBusiness(null);
+    }
   };
 
   const handleLogOut = () => {
@@ -148,6 +168,8 @@ export default function App() {
     setShowDashboard(false);
     localStorage.removeItem("auth_token");
     localStorage.removeItem("refresh_token");
+    setSelectedBusiness(null);
+    reloadBusinesses().catch((err) => console.error("Error reloading businesses", err));
   };
 
   const handleSaveBusiness = async (updatedB: Business) => {
@@ -248,7 +270,7 @@ export default function App() {
               <span className="block text-base font-extrabold text-ink leading-none">
                 Directorio Cristiano
               </span>
-              <span className="block text-[11px] text-ink-faint mt-0.5">
+              <span className="hidden sm:block text-[11px] text-ink-faint mt-0.5">
                 Oficios y comercios de la comunidad
               </span>
             </span>
@@ -262,14 +284,35 @@ export default function App() {
                   <span className="text-[11px] text-ink-faint">{currentUser.email}</span>
                 </div>
 
-                {currentUser.userType === "entrepreneur" && (
+                {currentUser.isEntrepreneur ? (
+                  <div className="flex gap-1 bg-page rounded-chip p-1" id="mode-switch" role="tablist">
+                    {[
+                      { id: "explore", label: "Explorar", active: !showDashboard },
+                      { id: "business", label: "Mi negocio", active: showDashboard },
+                    ].map((mode) => (
+                      <button
+                        key={mode.id}
+                        role="tab"
+                        aria-selected={mode.active}
+                        onClick={() => setShowDashboard(mode.id === "business")}
+                        className={`px-3 py-1.5 rounded-chip text-xs font-semibold transition-colors ${
+                          mode.active ? "bg-surface text-ink shadow-sm" : "text-ink-faint hover:text-ink-soft"
+                        }`}
+                        id={`mode-${mode.id}`}
+                      >
+                        {mode.label}
+                      </button>
+                    ))}
+                  </div>
+                ) : (
                   <button
-                    onClick={() => setShowDashboard(!showDashboard)}
+                    onClick={() => setShowAgreementModal(true)}
                     className="rounded-chip border border-rule text-ink text-xs font-semibold py-2 px-3.5 flex items-center gap-1.5 hover:bg-page transition-colors"
-                    id="toggle-dashboard"
+                    id="become-entrepreneur"
                   >
-                    <Settings className="w-3.5 h-3.5" />
-                    <span>{showDashboard ? "Ver directorio" : "Mi panel"}</span>
+                    <Store className="w-3.5 h-3.5" />
+                    <span className="hidden sm:inline">Quiero publicar mi negocio</span>
+                    <span className="sm:hidden">Publicar</span>
                   </button>
                 )}
 
@@ -415,11 +458,11 @@ export default function App() {
 
                   <aside className="space-y-6">
                     <div className="bg-surface border border-rule rounded-2xl p-4">
-                      <h3 className="text-xs font-bold uppercase tracking-wide text-ink-faint mb-3">Rubros</h3>
+                      <h3 className="text-sm font-bold text-ink mb-3">Rubros</h3>
                       <nav className="flex flex-col gap-0.5 text-[13px]" id="category-filter-links">
                         {categories.map((cat, idx) => {
                           const isActive = selectedCategory === cat;
-                          const color = cat === "Todos" ? "var(--color-brand)" : categoryColorVar(cat);
+                          const color = cat === "Todos" ? "var(--color-ink-faint)" : categoryColorVar(cat);
                           return (
                             <button
                               key={idx}
@@ -467,9 +510,9 @@ export default function App() {
                         </p>
                       </div>
 
-                      {currentUser && currentUser.userType === "entrepreneur" && (
+                      {currentUser && (
                         <button
-                          onClick={() => setShowDashboard(true)}
+                          onClick={() => (currentUser.isEntrepreneur ? setShowDashboard(true) : setShowAgreementModal(true))}
                           className="text-xs font-semibold text-brand hover:text-brand-hover underline underline-offset-2 shrink-0"
                           id="grid-add-business-cta"
                         >
@@ -517,14 +560,30 @@ export default function App() {
             business={selectedBusiness}
             currentUser={currentUser}
             onClose={() => setSelectedBusiness(null)}
-            onTriggerAuth={() => { setSelectedBusiness(null); setShowAuthModal(true); }}
+            onTriggerAuth={() => {
+              setAuthReturnBusiness(selectedBusiness);
+              setSelectedBusiness(null);
+              setShowAuthModal(true);
+            }}
             onAddReview={handleAddReview}
+          />
+        )}
+
+        {showAgreementModal && (
+          <EntrepreneurAgreementModal
+            onClose={() => setShowAgreementModal(false)}
+            onActivated={(user) => {
+              setCurrentUser(user);
+              setShowAgreementModal(false);
+              setSelectedBusiness(null);
+              setShowDashboard(true);
+            }}
           />
         )}
 
         {showAuthModal && (
           <AuthModal
-            onClose={() => setShowAuthModal(false)}
+            onClose={closeAuthModal}
             onSuccess={handleAuthSuccess}
           />
         )}

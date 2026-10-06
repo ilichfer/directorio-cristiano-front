@@ -131,9 +131,13 @@ export default function BusinessDetailModal({
           </button>
 
           <span
-            className="absolute top-4 left-4 inline-flex items-center gap-1.5 rounded-chip px-3 py-1 text-[11px] font-bold text-white shadow-sm"
-            style={{ background: catColor }}
+            className="absolute top-4 left-4 inline-flex items-center gap-1.5 rounded-chip pl-1.5 pr-3 py-1 text-[11px] font-bold text-ink border"
+            style={{
+              background: `color-mix(in srgb, ${catColor} 16%, white)`,
+              borderColor: `color-mix(in srgb, ${catColor} 40%, white)`,
+            }}
           >
+            <span className="w-1.5 h-1.5 rounded-full shrink-0" style={{ background: catColor }} />
             {business.category}
           </span>
 
@@ -353,10 +357,10 @@ export default function BusinessDetailModal({
               <h4 className="text-sm font-bold text-ink mb-3">Puntuación por criterio</h4>
               <div className="space-y-3">
                 {[
-                  { label: "Honestidad", value: avgMetrics.honesty, color: "var(--color-good)" },
-                  { label: "Calidad", value: avgMetrics.quality, color: "var(--color-gold)" },
-                  { label: "Puntualidad", value: avgMetrics.punctuality, color: "var(--color-brand)" },
-                  { label: "Trato", value: avgMetrics.kindness, color: "var(--color-cat-4)" },
+                  { label: "Honestidad", value: avgMetrics.honesty },
+                  { label: "Calidad", value: avgMetrics.quality },
+                  { label: "Puntualidad", value: avgMetrics.punctuality },
+                  { label: "Trato", value: avgMetrics.kindness },
                 ].map((m) => (
                   <div key={m.label}>
                     <div className="flex justify-between text-[12px] text-ink-soft mb-1">
@@ -364,7 +368,7 @@ export default function BusinessDetailModal({
                       <span className="text-ink font-semibold">{m.value || "—"}</span>
                     </div>
                     <div className="w-full bg-rule rounded-full h-1.5">
-                      <div className="h-full rounded-full" style={{ width: `${(m.value / 5) * 100}%`, background: m.color }} />
+                      <div className="h-full rounded-full" style={{ width: `${(m.value / 5) * 100}%`, background: "var(--color-gold)" }} />
                     </div>
                   </div>
                 ))}
@@ -405,8 +409,10 @@ export default function BusinessDetailModal({
                     <Mail className="w-4 h-4 text-ink-faint shrink-0 mt-0.5" />
                     <div>
                       <span className="block text-[11px] text-ink-faint">Correo</span>
-                      <a href={`mailto:${business.contactEmail}`} className="text-brand hover:text-brand-hover font-semibold break-all">
-                        {business.contactEmail}
+                      <a href={`mailto:${business.contactEmail}`} className="text-brand hover:text-brand-hover font-semibold [overflow-wrap:anywhere]">
+                        {/* Permite cortar la línea justo antes de la @, no a mitad del dominio. */}
+                        {(business.contactEmail ?? "").replace(/@.*/, "")}<wbr />
+                        {(business.contactEmail ?? "").replace(/^[^@]*/, "")}
                       </a>
                     </div>
                   </div>

@@ -1,4 +1,5 @@
 import api from './api';
+import type { BusinessStatus } from '../types';
 
 export interface ServiceRequest {
   name: string;
@@ -45,13 +46,16 @@ export interface BusinessResponse {
   rating: number;
   featured: boolean;
   values: string[];
-  contactPhone: string;
-  contactWhatsapp: string;
-  contactEmail: string;
-  contactWebsite?: string;
-  contactAddress: string;
+  /** Sin sesión, los contactos vienen en null y contactLocked = true (FR-026). */
+  contactLocked: boolean;
+  contactPhone: string | null;
+  contactWhatsapp: string | null;
+  contactEmail: string | null;
+  contactWebsite?: string | null;
+  contactAddress: string | null;
   services: ServiceResponse[];
   reviewsCount: number;
+  status: BusinessStatus;
   createdAt: string;
 }
 

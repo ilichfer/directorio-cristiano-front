@@ -2,7 +2,7 @@ import React, { useEffect, useRef, useState } from "react";
 import { User } from "../types";
 import { X, ShieldAlert, CheckCircle2 } from "lucide-react";
 import { motion } from "motion/react";
-import { authService } from "../services/auth";
+import { authService, profileToUser } from "../services/auth";
 import { isGoogleConfigured, renderGoogleButton, DEMO_ACCOUNTS, DemoAccount } from "../lib/googleAuth";
 
 interface AuthModalProps {
@@ -48,6 +48,10 @@ export default function AuthModal({ onClose, onSuccess }: AuthModalProps) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [googleConfigured]);
 
+  // Tras cualquier inicio de sesión, el perfil (cliente, emprendedor, moderador) se lee del backend,
+  // nunca se arma a mano: así "Mi negocio" y "Moderación" aparecen sin recargar.
+  const loadSessionUser = async (): Promise<User> => profileToUser(await authService.getProfile());
+
   const finishGoogleLogin = async (params: { idToken?: string; demoEmail?: string; demoDisplayName?: string }, providerLabel: "google" | "google_demo") => {
     setError("");
     setLoading(true);
@@ -56,14 +60,7 @@ export default function AuthModal({ onClose, onSuccess }: AuthModalProps) {
       localStorage.setItem("auth_token", res.token);
       localStorage.setItem("refresh_token", res.refreshToken);
 
-      const user: User = {
-        id: res.userId,
-        email: res.email,
-        displayName: res.displayName,
-        isVerified: true,
-        userType: "buyer",
-        authProvider: providerLabel,
-      };
+      const user = await loadSessionUser();
 
       setSucMessage(providerLabel === "google_demo" ? "Sesión de demostración iniciada." : "Sesión iniciada con Google.");
       setTimeout(() => {
@@ -99,14 +96,7 @@ export default function AuthModal({ onClose, onSuccess }: AuthModalProps) {
       localStorage.setItem("auth_token", res.token);
       localStorage.setItem("refresh_token", res.refreshToken);
 
-      const user: User = {
-        id: res.userId,
-        email: res.email,
-        displayName: res.displayName,
-        isVerified: true,
-        userType: userType,
-        authProvider: "local",
-      };
+      const user = await loadSessionUser();
 
       setSucMessage("Sesión iniciada.");
       setTimeout(() => {
@@ -138,6 +128,8 @@ export default function AuthModal({ onClose, onSuccess }: AuthModalProps) {
         password,
         displayName,
         userType,
+        // El compromiso de integridad firmado en el registro es el acuerdo que exige el perfil de emprendedor.
+        acceptAgreement: userType === "entrepreneur" ? integritySigned : undefined,
         church: church || undefined,
         pastorName: pastorName || undefined,
       });
@@ -145,18 +137,7 @@ export default function AuthModal({ onClose, onSuccess }: AuthModalProps) {
       localStorage.setItem("auth_token", res.token);
       localStorage.setItem("refresh_token", res.refreshToken);
 
-      const user: User = {
-        id: res.userId,
-        email: res.email,
-        displayName: res.displayName,
-        isVerified: true,
-        pastoralVerification: !!church && !!pastorName,
-        verificationStep: "verified",
-        userType,
-        church: church || undefined,
-        pastorName: pastorName || undefined,
-        authProvider: "local",
-      };
+      const user = await loadSessionUser();
 
       setSucMessage("Tu cuenta quedó creada.");
       setTimeout(() => {
@@ -256,7 +237,7 @@ export default function AuthModal({ onClose, onSuccess }: AuthModalProps) {
                             <span className="block text-ink font-medium">{account.displayName}</span>
                             <span className="block text-ink-faint text-[11px]">{account.email}</span>
                           </span>
-                          <span className="text-[10px] text-ink-faint uppercase">Demo</span>
+                          <span className="text-[11px] font-semibold text-ink-soft bg-page rounded-chip px-2 py-0.5">Demo</span>
                         </button>
                       ))}
                     </div>

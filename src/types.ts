@@ -47,6 +47,8 @@ export interface Business {
   createdAt: string;
 }
 
+export type BusinessStatus = "draft" | "in_review" | "published" | "paused" | "suspended";
+
 export interface User {
   id: string;
   email: string;
@@ -56,6 +58,10 @@ export interface User {
   pastoralVerification?: boolean;
   verificationStep?: "unverified" | "pending" | "verified";
   userType: "buyer" | "entrepreneur";
+  /** Cliente siempre; emprendedor si activó el perfil (specs/002). */
+  isEntrepreneur?: boolean;
+  isModerator?: boolean;
+  entrepreneurAgreementAt?: string;
   church?: string;
   pastorName?: string;
   authProvider?: "local" | "google" | "google_demo";
