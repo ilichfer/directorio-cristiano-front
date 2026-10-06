@@ -7,6 +7,7 @@ import {
 import { motion } from "motion/react";
 import ValueBadges from "./ValueBadges";
 import { categoryColorVar } from "../lib/categoryColor";
+import { moderationService } from "../services/moderation";
 
 interface DetailModalProps {
   business: Business;
@@ -14,6 +15,8 @@ interface DetailModalProps {
   onClose: () => void;
   onTriggerAuth: () => void;
   onAddReview: (businessId: string, review: Review) => void;
+  /** Tras suspenderlo, el negocio deja de verse: la app cierra el modal y recarga. */
+  onSuspended?: () => void;
 }
 
 export default function BusinessDetailModal({
@@ -21,7 +24,8 @@ export default function BusinessDetailModal({
   currentUser,
   onClose,
   onTriggerAuth,
-  onAddReview
+  onAddReview,
+  onSuspended
 }: DetailModalProps) {
   const [activeTab, setActiveTab] = useState<"services" | "about" | "reviews">("services");
 
@@ -34,6 +38,24 @@ export default function BusinessDetailModal({
   const [showReviewForm, setShowReviewForm] = useState(false);
   const [reviewError, setReviewError] = useState("");
   const [reviewSuccess, setReviewSuccess] = useState("");
+
+  const [suspending, setSuspending] = useState(false);
+  const [suspendReason, setSuspendReason] = useState("");
+  const [suspendBusy, setSuspendBusy] = useState(false);
+  const [suspendError, setSuspendError] = useState("");
+  const canSuspend = !!currentUser?.isModerator && business.ownerId !== currentUser.id;
+
+  const handleSuspend = async () => {
+    setSuspendBusy(true);
+    setSuspendError("");
+    try {
+      await moderationService.suspend(business.id, suspendReason.trim());
+      onSuspended?.();
+    } catch (err: any) {
+      setSuspendError(err?.response?.data?.error || "No se pudo suspender el negocio. Intenta de nuevo.");
+      setSuspendBusy(false);
+    }
+  };
 
   const catColor = categoryColorVar(business.category);
   const reviewsList = business.reviews || [];
@@ -475,6 +497,54 @@ export default function BusinessDetailModal({
                 </div>
               )}
             </div>
+
+            {canSuspend && (
+              <div className="border-t border-rule pt-4" id="moderator-suspend">
+                {suspending ? (
+                  <div className="space-y-2.5">
+                    <label htmlFor="suspend-reason" className="block text-[11px] text-ink-soft">
+                      Motivo de la suspensión (el emprendedor lo verá)
+                    </label>
+                    <textarea
+                      id="suspend-reason"
+                      rows={3}
+                      value={suspendReason}
+                      onChange={(e) => setSuspendReason(e.target.value)}
+                      placeholder="Ej: Denuncias reiteradas de cobros no acordados."
+                      className="w-full bg-surface rounded-xl border border-rule py-2 px-3 text-sm text-ink placeholder:text-ink-faint focus:outline-none focus:border-brand leading-relaxed"
+                    />
+                    {suspendError && <p className="text-[12px] text-danger">{suspendError}</p>}
+                    <div className="flex flex-wrap gap-2">
+                      <button
+                        type="button"
+                        disabled={suspendBusy || !suspendReason.trim()}
+                        onClick={handleSuspend}
+                        className="bg-danger text-white rounded-xl font-medium text-[13px] py-2.5 px-4 transition-opacity disabled:opacity-50"
+                        id="confirm-suspend"
+                      >
+                        Suspender con este motivo
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => { setSuspending(false); setSuspendError(""); }}
+                        className="border rounded-xl border-rule text-ink font-medium text-[13px] py-2.5 px-4 hover:bg-page transition-colors"
+                      >
+                        Cancelar
+                      </button>
+                    </div>
+                  </div>
+                ) : (
+                  <button
+                    type="button"
+                    onClick={() => setSuspending(true)}
+                    className="border rounded-xl border-rule text-ink font-medium text-[13px] py-2.5 px-4 hover:bg-page transition-colors w-full"
+                    id="suspend-trigger"
+                  >
+                    Suspender negocio
+                  </button>
+                )}
+              </div>
+            )}
           </div>
         </div>
       </motion.div>

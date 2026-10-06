@@ -565,6 +565,10 @@ export default function App() {
               setShowAuthModal(true);
             }}
             onAddReview={handleAddReview}
+            onSuspended={() => {
+              setSelectedBusiness(null);
+              reloadBusinesses().catch((err) => console.error("Error reloading businesses", err));
+            }}
           />
         )}
 

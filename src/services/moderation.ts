@@ -20,6 +20,18 @@ export interface ModerationInboxItem {
   ownRequest: boolean;
 }
 
+/** Negocio listado por estado para el moderador (pestaña "Suspendidos"). */
+export interface ModeratedBusinessItem {
+  businessId: string;
+  businessName: string;
+  category: string | null;
+  ownerName: string;
+  status: BusinessStatus;
+  suspensionReason: string | null;
+  updatedAt: string;
+  ownBusiness: boolean;
+}
+
 export interface FieldChange {
   field: string;
   label: string;
@@ -90,6 +102,19 @@ export const moderationService = {
 
   reject(id: string, expectedVersion: number, reason: string): Promise<ChangeRequestDetail> {
     return decide(`/moderation/requests/${id}/reject`, { expectedVersion, reason });
+  },
+
+  async listBusinesses(status: BusinessStatus, page = 0, size = 50): Promise<PageResponse<ModeratedBusinessItem>> {
+    const { data } = await api.get('/moderation/businesses', { params: { status, page, size } });
+    return data;
+  },
+
+  async suspend(businessId: string, reason: string): Promise<void> {
+    await api.post(`/moderation/businesses/${businessId}/suspend`, { reason });
+  },
+
+  async reactivate(businessId: string): Promise<void> {
+    await api.post(`/moderation/businesses/${businessId}/reactivate`);
   },
 
   async getHistory(businessId: string): Promise<ModerationEvent[]> {
