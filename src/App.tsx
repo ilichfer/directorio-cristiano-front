@@ -283,7 +283,7 @@ export default function App() {
                         aria-selected={mode === m.id}
                         onClick={() => { setMode(m.id); setSelectedBusiness(null); }}
                         className={`px-3 py-1.5 rounded-chip text-xs font-semibold transition-colors ${
-                          mode === m.id ? "bg-surface text-ink shadow-sm" : "text-ink-faint hover:text-ink-soft"
+                          mode === m.id ? "bg-surface text-ink shadow-sm" : "text-ink-soft hover:text-ink"
                         }`}
                         id={`mode-${m.id}`}
                       >

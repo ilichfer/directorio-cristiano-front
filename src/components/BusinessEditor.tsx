@@ -535,7 +535,7 @@ export default function BusinessEditor({
           ))}
         </div>
 
-        <fieldset disabled={isSuspended || busy} className="md:col-span-3 min-w-0">
+        <fieldset disabled={isSuspended || busy} className={`md:col-span-3 min-w-0 ${isSuspended ? "opacity-60" : ""}`}>
           <AnimatePresence mode="wait">
             {activeTab === "profile" && (
               <motion.div

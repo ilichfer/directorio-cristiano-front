@@ -152,7 +152,7 @@ export default function ChangeRequestReview({ requestId, onBack, onDecided }: Ch
       )}
 
       <div className="bg-surface border border-rule rounded-2xl overflow-hidden">
-        <div className="grid grid-cols-[minmax(90px,140px)_1fr_1fr] text-[11px] font-semibold text-ink-soft bg-page border-b border-rule">
+        <div className="hidden sm:grid grid-cols-[minmax(90px,140px)_1fr_1fr] text-[11px] font-semibold text-ink-soft bg-page border-b border-rule">
           <span className="px-4 py-2.5">Campo</span>
           <span className="px-4 py-2.5">{detail.type === "new_business" ? "" : "Antes"}</span>
           <span className="px-4 py-2.5">{detail.type === "new_business" ? "Propuesto" : "Ahora"}</span>
@@ -162,12 +162,21 @@ export default function ChangeRequestReview({ requestId, onBack, onDecided }: Ch
         ) : (
           <ul className="divide-y divide-rule" id="review-changes">
             {detail.changes.map((change, idx) => (
-              <li key={`${change.field}-${idx}`} className="grid grid-cols-[minmax(90px,140px)_1fr_1fr] text-[13px]">
-                <span className="px-4 py-3 font-semibold text-ink">{change.label}</span>
-                <span className="px-4 py-3 text-ink-soft">
-                  {detail.type === "new_business" ? null : <ChangeValue change={change} value={change.before} />}
-                </span>
-                <span className="px-4 py-3 text-ink">
+              <li key={`${change.field}-${idx}`} className="grid sm:grid-cols-[minmax(90px,140px)_1fr_1fr] text-[13px] py-2 sm:py-0">
+                {/* En móvil cada cambio se apila: campo, antes y ahora, cada uno con su rótulo. */}
+                <span className="px-4 py-1 sm:py-3 font-semibold text-ink">{change.label}</span>
+                {detail.type === "new_business" ? (
+                  <span className="hidden sm:block" />
+                ) : (
+                  <span className="px-4 py-1 sm:py-3 text-ink-soft">
+                    <span className="sm:hidden block text-[11px] text-ink-faint">Antes</span>
+                    <ChangeValue change={change} value={change.before} />
+                  </span>
+                )}
+                <span className="px-4 py-1 sm:py-3 text-ink">
+                  <span className="sm:hidden block text-[11px] text-ink-faint">
+                    {detail.type === "new_business" ? "Propuesto" : "Ahora"}
+                  </span>
                   <ChangeValue change={change} value={change.after} />
                 </span>
               </li>
