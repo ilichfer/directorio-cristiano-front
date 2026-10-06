@@ -7,6 +7,7 @@ import BusinessDetailModal from "./components/BusinessDetailModal";
 import AuthModal from "./components/AuthModal";
 import EntrepreneurAgreementModal from "./components/EntrepreneurAgreementModal";
 import EntrepreneurDashboard from "./components/EntrepreneurDashboard";
+import ModerationInbox from "./components/ModerationInbox";
 import { motion, AnimatePresence } from "motion/react";
 import { businessService } from "./services/businesses";
 import { categoryService } from "./services/categories";
@@ -37,7 +38,8 @@ export default function App() {
   const [showAuthModal, setShowAuthModal] = useState(false);
   // Ficha desde la que se pidió iniciar sesión: se reabre al cerrar el login.
   const [authReturnBusiness, setAuthReturnBusiness] = useState<Business | null>(null);
-  const [showDashboard, setShowDashboard] = useState(false);
+  // Modo de la sesión: explorar el directorio, gestionar mis negocios o moderar.
+  const [mode, setMode] = useState<"explore" | "business" | "moderation">("explore");
   const [showAgreementModal, setShowAgreementModal] = useState(false);
   const [showSafetyBanner, setShowSafetyBanner] = useState(true);
 
@@ -165,7 +167,7 @@ export default function App() {
 
   const handleLogOut = () => {
     setCurrentUser(null);
-    setShowDashboard(false);
+    setMode("explore");
     localStorage.removeItem("auth_token");
     localStorage.removeItem("refresh_token");
     setSelectedBusiness(null);
@@ -243,7 +245,7 @@ export default function App() {
         <div className="max-w-6xl mx-auto px-5 md:px-8 py-4 flex justify-between items-center gap-4">
           <button
             type="button"
-            onClick={() => { setShowDashboard(false); setSelectedBusiness(null); }}
+            onClick={() => { setMode("explore"); setSelectedBusiness(null); }}
             className="flex items-center gap-2.5 text-left"
             id="brand-logo-id"
           >
@@ -268,23 +270,24 @@ export default function App() {
                   <span className="text-[11px] text-ink-faint">{currentUser.email}</span>
                 </div>
 
-                {currentUser.isEntrepreneur ? (
+                {currentUser.isEntrepreneur || currentUser.isModerator ? (
                   <div className="flex gap-1 bg-page rounded-chip p-1" id="mode-switch" role="tablist">
-                    {[
-                      { id: "explore", label: "Explorar", active: !showDashboard },
-                      { id: "business", label: "Mi negocio", active: showDashboard },
-                    ].map((mode) => (
+                    {([
+                      { id: "explore", label: "Explorar", show: true },
+                      { id: "business", label: "Mi negocio", show: !!currentUser.isEntrepreneur },
+                      { id: "moderation", label: "Moderación", show: !!currentUser.isModerator },
+                    ] as const).filter((m) => m.show).map((m) => (
                       <button
-                        key={mode.id}
+                        key={m.id}
                         role="tab"
-                        aria-selected={mode.active}
-                        onClick={() => setShowDashboard(mode.id === "business")}
+                        aria-selected={mode === m.id}
+                        onClick={() => { setMode(m.id); setSelectedBusiness(null); }}
                         className={`px-3 py-1.5 rounded-chip text-xs font-semibold transition-colors ${
-                          mode.active ? "bg-surface text-ink shadow-sm" : "text-ink-faint hover:text-ink-soft"
+                          mode === m.id ? "bg-surface text-ink shadow-sm" : "text-ink-faint hover:text-ink-soft"
                         }`}
-                        id={`mode-${mode.id}`}
+                        id={`mode-${m.id}`}
                       >
-                        {mode.label}
+                        {m.label}
                       </button>
                     ))}
                   </div>
@@ -324,7 +327,20 @@ export default function App() {
 
       <main className="flex-grow w-full" id="root-theme-layout">
         <AnimatePresence mode="wait">
-          {showDashboard && currentUser ? (
+          {mode === "moderation" && currentUser?.isModerator ? (
+            <motion.div
+              key="moderation-view"
+              initial={{ opacity: 0, y: 8 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0 }}
+              transition={{ duration: 0.25 }}
+              className="w-full"
+            >
+              <ModerationInbox
+                onDecided={() => { reloadBusinesses().catch((err) => console.error("Error reloading businesses", err)); }}
+              />
+            </motion.div>
+          ) : mode === "business" && currentUser?.isEntrepreneur ? (
             <motion.div
               key="dashboard-view"
               initial={{ opacity: 0, y: 8 }}
@@ -335,7 +351,7 @@ export default function App() {
             >
               <EntrepreneurDashboard
                 currentUser={currentUser}
-                onClose={() => setShowDashboard(false)}
+                onClose={() => setMode("explore")}
                 onBusinessesChanged={() => { reloadBusinesses().catch((err) => console.error("Error reloading businesses", err)); }}
               />
             </motion.div>
@@ -495,7 +511,7 @@ export default function App() {
 
                       {currentUser && (
                         <button
-                          onClick={() => (currentUser.isEntrepreneur ? setShowDashboard(true) : setShowAgreementModal(true))}
+                          onClick={() => (currentUser.isEntrepreneur ? setMode("business") : setShowAgreementModal(true))}
                           className="text-xs font-semibold text-brand hover:text-brand-hover underline underline-offset-2 shrink-0"
                           id="grid-add-business-cta"
                         >
@@ -559,7 +575,7 @@ export default function App() {
               setCurrentUser(user);
               setShowAgreementModal(false);
               setSelectedBusiness(null);
-              setShowDashboard(true);
+              setMode("business");
             }}
           />
         )}
