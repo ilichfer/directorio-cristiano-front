@@ -28,3 +28,24 @@ como tal. Instrucciones para crear el Client ID en Google Cloud Console y activa
 real: ver `../directorio-cristiano-backend/README.md` y
 `../specs/001-redesign-google-login/quickstart.md`.
 
+
+## Perfiles y moderación
+
+Pantallas agregadas en `../specs/002-dual-profiles-approval/`:
+
+- **Selector de modos** (header): una cuenta de cliente ve "Quiero publicar mi negocio", que abre
+  el acuerdo de honestidad (`EntrepreneurAgreementModal`). Al aceptarlo, el header muestra el
+  selector "Explorar / Mi negocio" para cambiar de modo sin volver a iniciar sesión.
+- **Mi negocio** (`EntrepreneurDashboard` + `BusinessEditor`): lista de los negocios propios con
+  su estado (Borrador, En revisión, Publicado, Pausado, Suspendido). Desde el editor se guarda el
+  borrador, se envía a revisión, se cancela una solicitud pendiente y se pausa o reanuda. Avisa
+  cuando hay cambios en revisión, muestra el motivo de un rechazo y, si el negocio está
+  suspendido, el motivo y el formulario en solo lectura.
+- **Moderación** (solo cuentas moderadoras, opción "Moderación" del selector del header):
+  - `ModerationInbox`: pestaña "Pendientes", de la más antigua a la más nueva, destacando las que
+    llevan 3 días o más; pestaña "Suspendidos", con el motivo y el botón "Reactivar".
+  - `ChangeRequestReview`: antes y después lado a lado, "Aprobar" o "Rechazar" con motivo
+    obligatorio, e historial de moderación del negocio.
+  - En el detalle de un negocio publicado, el moderador ve "Suspender negocio" (pide motivo).
+
+Para designar una cuenta moderadora, ver `../directorio-cristiano-backend/README.md`.
