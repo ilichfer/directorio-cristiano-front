@@ -172,22 +172,6 @@ export default function App() {
     reloadBusinesses().catch((err) => console.error("Error reloading businesses", err));
   };
 
-  const handleSaveBusiness = async (updatedB: Business) => {
-    try {
-      setBusinesses(prev => {
-        const idx = prev.findIndex(b => b.id === updatedB.id);
-        if (idx !== -1) {
-          const copy = [...prev];
-          copy[idx] = updatedB;
-          return copy;
-        }
-        return [...prev, updatedB];
-      });
-    } catch (err) {
-      console.error("Error saving business", err);
-    }
-  };
-
   const handleAddReview = async (businessId: string, newReview: Review) => {
     try {
       const res = await businessService.addReview(businessId, {
@@ -351,9 +335,8 @@ export default function App() {
             >
               <EntrepreneurDashboard
                 currentUser={currentUser}
-                businesses={businesses}
-                onSaveBusiness={handleSaveBusiness}
                 onClose={() => setShowDashboard(false)}
+                onBusinessesChanged={() => { reloadBusinesses().catch((err) => console.error("Error reloading businesses", err)); }}
               />
             </motion.div>
           ) : (
