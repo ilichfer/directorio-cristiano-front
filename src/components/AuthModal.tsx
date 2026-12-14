@@ -1,86 +1,33 @@
-import React, { useEffect, useRef, useState } from "react";
+import React, { useState } from "react";
 import { User } from "../types";
 import { X, ShieldAlert, CheckCircle2 } from "lucide-react";
 import { motion } from "motion/react";
 import { authService, profileToUser } from "../services/auth";
-import { isGoogleConfigured, renderGoogleButton, DEMO_ACCOUNTS, DemoAccount } from "../lib/googleAuth";
+import ContactFields, { ContactValue, contactProblem } from "./ContactFields";
 
 interface AuthModalProps {
   onClose: () => void;
   onSuccess: (user: User) => void;
 }
 
-function GoogleGlyph({ className = "w-4 h-4" }: { className?: string }) {
-  return (
-    <svg className={className} viewBox="0 0 18 18" aria-hidden="true">
-      <path fill="#4285F4" d="M17.64 9.2c0-.64-.06-1.25-.16-1.84H9v3.48h4.84a4.14 4.14 0 0 1-1.8 2.72v2.26h2.9c1.7-1.57 2.7-3.87 2.7-6.62z" />
-      <path fill="#34A853" d="M9 18c2.43 0 4.47-.8 5.96-2.18l-2.9-2.26c-.8.54-1.84.86-3.06.86-2.35 0-4.34-1.59-5.05-3.72H.95v2.33A9 9 0 0 0 9 18z" />
-      <path fill="#FBBC05" d="M3.95 10.7A5.4 5.4 0 0 1 3.67 9c0-.59.1-1.17.28-1.7V4.97H.95A9 9 0 0 0 0 9c0 1.45.35 2.83.95 4.03z" />
-      <path fill="#EA4335" d="M9 3.58c1.32 0 2.51.46 3.44 1.35l2.58-2.58C13.46.89 11.43 0 9 0A9 9 0 0 0 .95 4.97L3.95 7.3C4.66 5.17 6.65 3.58 9 3.58z" />
-    </svg>
-  );
-}
-
 export default function AuthModal({ onClose, onSuccess }: AuthModalProps) {
   const [isLogin, setIsLogin] = useState(true);
   const [step, setStep] = useState(1);
   const [loading, setLoading] = useState(false);
-  const [showDemoPicker, setShowDemoPicker] = useState(false);
 
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [displayName, setDisplayName] = useState("");
   const [userType, setUserType] = useState<"buyer" | "entrepreneur">("buyer");
-  const [church, setChurch] = useState("");
-  const [pastorName, setPastorName] = useState("");
+  // Datos para que las tiendas puedan responder sus pedidos (specs/003, FR-002).
+  const [contact, setContact] = useState<ContactValue>({ phone: "", zone: "", address: "" });
   const [integritySigned, setIntegritySigned] = useState(false);
   const [error, setError] = useState("");
   const [sucMessage, setSucMessage] = useState("");
 
-  const googleButtonRef = useRef<HTMLDivElement>(null);
-  const googleConfigured = isGoogleConfigured();
-
-  useEffect(() => {
-    if (!googleConfigured || !googleButtonRef.current) return;
-    renderGoogleButton(googleButtonRef.current, handleGoogleCredential).catch(() => {
-      setError("No se pudo cargar el inicio de sesión de Google. Intenta de nuevo.");
-    });
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [googleConfigured]);
-
   // Tras cualquier inicio de sesión, el perfil (cliente, emprendedor, moderador) se lee del backend,
   // nunca se arma a mano: así "Mi negocio" y "Moderación" aparecen sin recargar.
   const loadSessionUser = async (): Promise<User> => profileToUser(await authService.getProfile());
-
-  const finishGoogleLogin = async (params: { idToken?: string; demoEmail?: string; demoDisplayName?: string }, providerLabel: "google" | "google_demo") => {
-    setError("");
-    setLoading(true);
-    try {
-      const res = await authService.loginWithGoogle(params);
-      localStorage.setItem("auth_token", res.token);
-      localStorage.setItem("refresh_token", res.refreshToken);
-
-      const user = await loadSessionUser();
-
-      setSucMessage(providerLabel === "google_demo" ? "Sesión de demostración iniciada." : "Sesión iniciada con Google.");
-      setTimeout(() => {
-        onSuccess(user);
-        onClose();
-      }, 900);
-    } catch (err: any) {
-      setError(err.response?.data?.error || "No se pudo iniciar sesión con Google.");
-    } finally {
-      setLoading(false);
-    }
-  };
-
-  const handleGoogleCredential = (idToken: string) => {
-    finishGoogleLogin({ idToken }, "google");
-  };
-
-  const handleDemoAccount = (account: DemoAccount) => {
-    finishGoogleLogin({ demoEmail: account.email, demoDisplayName: account.displayName }, "google_demo");
-  };
 
   const handleLoginSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -111,6 +58,11 @@ export default function AuthModal({ onClose, onSuccess }: AuthModalProps) {
   };
 
   const handleRegister = async () => {
+    const contactError = contactProblem(contact);
+    if (contactError) {
+      setError(contactError);
+      return;
+    }
     if (!integritySigned) {
       setError("Es obligatorio firmar el compromiso de integridad comunitaria.");
       return;
@@ -130,8 +82,9 @@ export default function AuthModal({ onClose, onSuccess }: AuthModalProps) {
         userType,
         // El compromiso de integridad firmado en el registro es el acuerdo que exige el perfil de emprendedor.
         acceptAgreement: userType === "entrepreneur" ? integritySigned : undefined,
-        church: church || undefined,
-        pastorName: pastorName || undefined,
+        phone: contact.phone.trim(),
+        zone: contact.zone,
+        address: contact.address.trim() || undefined,
       });
 
       localStorage.setItem("auth_token", res.token);
@@ -177,14 +130,14 @@ export default function AuthModal({ onClose, onSuccess }: AuthModalProps) {
           </button>
 
           <h2 className="text-xl font-extrabold text-ink pr-8">
-            {isLogin ? "Entrar al registro" : step === 1 ? "Crear una cuenta" : "Verificación de identidad"}
+            {isLogin ? "Entrar" : step === 1 ? "Crear una cuenta" : "Cómo te contactan"}
           </h2>
           <p className="text-[13px] text-ink-soft mt-1">
             {isLogin
               ? "Inicia sesión para ver los datos de contacto y apoyar a la comunidad."
               : step === 1
                 ? "Registrarte toma menos de un minuto."
-                : "Construimos una red basada en confianza."}
+                : "Las tiendas usan estos datos para responder tus pedidos."}
           </p>
         </div>
 
@@ -200,58 +153,6 @@ export default function AuthModal({ onClose, onSuccess }: AuthModalProps) {
             <div className="mb-4 bg-good-soft text-good text-[13px] px-4 py-3 rounded-xl border border-good/30 flex items-start gap-2" id="auth-success">
               <CheckCircle2 className="w-4 h-4 mt-0.5 shrink-0" />
               <span>{sucMessage}</span>
-            </div>
-          )}
-
-          {/* Sin Client ID, el botón abre cuentas de demostración, que el backend rechaza en producción:
-              ahí la sección se oculta y queda solo correo y contraseña. */}
-          {isLogin && (googleConfigured || import.meta.env.DEV) && (
-            <div className="mb-5 space-y-3" id="google-auth-section">
-              {googleConfigured ? (
-                <div ref={googleButtonRef} className="flex justify-center" />
-              ) : (
-                <>
-                  <button
-                    type="button"
-                    onClick={() => setShowDemoPicker(!showDemoPicker)}
-                    disabled={loading}
-                    className="w-full rounded-xl border border-rule py-2.5 flex items-center justify-center gap-2.5 text-sm font-medium text-ink hover:bg-page transition-colors disabled:opacity-50"
-                    id="google-demo-trigger"
-                  >
-                    <GoogleGlyph />
-                    <span>Continuar con Google</span>
-                  </button>
-                  <p className="text-[11px] text-ink-faint text-center">
-                    Google todavía no está conectado — esto abre cuentas de demostración.
-                  </p>
-
-                  {showDemoPicker && (
-                    <div className="rounded-xl border border-rule divide-y divide-rule overflow-hidden" id="google-demo-picker">
-                      {DEMO_ACCOUNTS.map((account) => (
-                        <button
-                          key={account.email}
-                          type="button"
-                          disabled={loading}
-                          onClick={() => handleDemoAccount(account)}
-                          className="w-full text-left px-3.5 py-2.5 text-[13px] hover:bg-page transition-colors flex items-center justify-between disabled:opacity-50"
-                        >
-                          <span>
-                            <span className="block text-ink font-medium">{account.displayName}</span>
-                            <span className="block text-ink-faint text-[11px]">{account.email}</span>
-                          </span>
-                          <span className="text-[11px] font-semibold text-ink-soft bg-page rounded-chip px-2 py-0.5">Demo</span>
-                        </button>
-                      ))}
-                    </div>
-                  )}
-                </>
-              )}
-
-              <div className="flex items-center gap-3 pt-1">
-                <span className="flex-1 h-px bg-rule" />
-                <span className="text-[11px] text-ink-faint">o con tu correo</span>
-                <span className="flex-1 h-px bg-rule" />
-              </div>
             </div>
           )}
 
@@ -389,34 +290,15 @@ export default function AuthModal({ onClose, onSuccess }: AuthModalProps) {
                 </form>
               ) : (
                 <div className="space-y-4">
-                  <div className="bg-page p-3.5 rounded-xl border border-rule">
-                    <h4 className="text-[13px] font-medium text-ink mb-1">Firma de honestidad</h4>
-                    <p className="text-[12px] text-ink-soft leading-relaxed">
-                      Este directorio protege sus datos de spam y fraude. Al registrarte te unes
-                      al acuerdo de honestidad y trato justo con el resto de la comunidad.
-                    </p>
-                  </div>
-
                   <div className="space-y-3.5">
-                    <div>
-                      <label className={labelClass}>Iglesia o comunidad (opcional)</label>
-                      <input
-                        type="text"
-                        placeholder="Nombre de tu congregación"
-                        value={church}
-                        onChange={(e) => setChurch(e.target.value)}
-                        className={inputClass}
-                      />
-                    </div>
-                    <div>
-                      <label className={labelClass}>Pastor o referencia (opcional)</label>
-                      <input
-                        type="text"
-                        placeholder="Nombre de contacto"
-                        value={pastorName}
-                        onChange={(e) => setPastorName(e.target.value)}
-                        className={inputClass}
-                      />
+                    <ContactFields value={contact} onChange={setContact} />
+
+                    <div className="bg-page p-3.5 rounded-xl border border-rule">
+                      <h4 className="text-[13px] font-semibold text-ink mb-1">Acuerdo de honestidad</h4>
+                      <p className="text-[12px] text-ink-soft leading-relaxed">
+                        Al registrarte te unes al acuerdo de honestidad y trato justo con el resto
+                        de la comunidad.
+                      </p>
                     </div>
 
                     <label className="flex items-start gap-2.5 pt-1 cursor-pointer select-none">

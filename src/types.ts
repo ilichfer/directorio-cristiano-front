@@ -65,4 +65,28 @@ export interface User {
   church?: string;
   pastorName?: string;
   authProvider?: "local" | "google" | "google_demo";
+  /** Datos de contacto para solicitar servicios (specs/003). */
+  phone?: string;
+  zone?: string;
+  address?: string;
+  hasContactData?: boolean;
+}
+
+export type ServiceRequestStatus = "new" | "accepted" | "rejected" | "completed" | "cancelled";
+
+/** Solicitud de servicio, vista por el cliente que la envió o por el dueño de la tienda (specs/003). */
+export interface ServiceRequest {
+  id: string;
+  version: number;
+  status: ServiceRequestStatus;
+  businessId: string;
+  businessName: string;
+  services: string[];
+  message: string;
+  preferredDate: string | null;
+  createdAt: string;
+  respondedAt: string | null;
+  completedAt: string | null;
+  rejectionReason: string | null;
+  requester: { name: string; phone: string; zone: string; address: string | null };
 }

@@ -49,3 +49,17 @@ Pantallas agregadas en `../specs/002-dual-profiles-approval/`:
   - En el detalle de un negocio publicado, el moderador ve "Suspender negocio" (pide motivo).
 
 Para designar una cuenta moderadora, ver `../directorio-cristiano-backend/README.md`.
+
+## Solicitudes de servicio
+
+Pantallas de `../specs/003-service-requests/`:
+
+- **Entrar / registrarse** (`AuthModal`): solo correo y contraseña. El paso 2 del registro pide
+  teléfono, zona y dirección (`ContactFields`, compartido con "Mis datos" y el formulario de pedido).
+- **Menú de cuenta** (header): "Mis solicitudes", "Mis datos" (`ContactDataModal`) y "Cerrar sesión".
+- **Pedir un servicio** (`ServiceRequestModal`): desde la ficha de una tienda; si falta teléfono o
+  zona, se piden ahí mismo. Sin sesión, pide entrar y vuelve al formulario.
+- **Mis solicitudes** (`MyServiceRequests`): estado de cada pedido con su recorrido
+  (Enviada → Aceptada → Completada), motivo de rechazo y opción de cancelar si sigue nueva.
+- **Pedidos de mi tienda** (`BusinessRequestsInbox`): desde "Mi negocio", con contador de nuevos;
+  aceptar, rechazar con motivo y marcar como completado.

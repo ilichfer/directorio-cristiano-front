@@ -17,6 +17,8 @@ interface DetailModalProps {
   onAddReview: (businessId: string, review: Review) => void;
   /** Tras suspenderlo, el negocio deja de verse: la app cierra el modal y recarga. */
   onSuspended?: () => void;
+  /** Abre el formulario de pedido (specs/003). Sin sesión, la app pide entrar primero. */
+  onRequestService?: () => void;
 }
 
 export default function BusinessDetailModal({
@@ -25,8 +27,11 @@ export default function BusinessDetailModal({
   onClose,
   onTriggerAuth,
   onAddReview,
-  onSuspended
+  onSuspended,
+  onRequestService
 }: DetailModalProps) {
+  // Nadie se pide servicios a sí mismo (FR-008).
+  const canRequest = !!onRequestService && (!currentUser || business.ownerId !== currentUser.id);
   const [activeTab, setActiveTab] = useState<"services" | "about" | "reviews">("services");
 
   const [authorName, setAuthorName] = useState(currentUser?.displayName || "");
@@ -368,6 +373,23 @@ export default function BusinessDetailModal({
           </div>
 
           <div className="space-y-6">
+            {canRequest && (
+              <div className="rounded-2xl p-4.5 text-white" style={{ background: `color-mix(in srgb, ${catColor} 55%, var(--color-ink))` }} id="request-service-box">
+                <p className="text-[15px] font-extrabold leading-snug">¿Necesitas algo de {business.name}?</p>
+                <p className="text-[12.5px] text-white/85 mt-1 leading-relaxed">
+                  Cuéntale qué necesitas y para cuándo. Te responde aquí mismo.
+                </p>
+                <button
+                  type="button"
+                  onClick={onRequestService}
+                  className="mt-3 w-full bg-white text-ink font-bold text-[13px] rounded-xl py-2.5 hover:bg-white/90 transition-colors"
+                  id="request-service-trigger"
+                >
+                  Pedir un servicio
+                </button>
+              </div>
+            )}
+
             {business.values.length > 0 && (
               <div>
                 <h4 className="text-sm font-bold text-ink mb-2.5">Valores declarados</h4>

@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from "react";
 import { User, Business, Review } from "./types";
-import { Search, ShieldCheck, LogOut, Store, Loader2, HeartHandshake } from "lucide-react";
+import { Search, ShieldCheck, LogOut, Store, Loader2, HeartHandshake, ChevronDown, ClipboardList, UserRound } from "lucide-react";
 import BusinessCard from "./components/BusinessCard";
 import { categoryColorVar } from "./lib/categoryColor";
 import BusinessDetailModal from "./components/BusinessDetailModal";
@@ -8,6 +8,9 @@ import AuthModal from "./components/AuthModal";
 import EntrepreneurAgreementModal from "./components/EntrepreneurAgreementModal";
 import EntrepreneurDashboard from "./components/EntrepreneurDashboard";
 import ModerationInbox from "./components/ModerationInbox";
+import ContactDataModal from "./components/ContactDataModal";
+import ServiceRequestModal from "./components/ServiceRequestModal";
+import MyServiceRequests from "./components/MyServiceRequests";
 import { motion, AnimatePresence } from "motion/react";
 import { businessService } from "./services/businesses";
 import { categoryService } from "./services/categories";
@@ -39,7 +42,13 @@ export default function App() {
   // Ficha desde la que se pidió iniciar sesión: se reabre al cerrar el login.
   const [authReturnBusiness, setAuthReturnBusiness] = useState<Business | null>(null);
   // Modo de la sesión: explorar el directorio, gestionar mis negocios o moderar.
-  const [mode, setMode] = useState<"explore" | "business" | "moderation">("explore");
+  const [mode, setMode] = useState<"explore" | "business" | "moderation" | "requests">("explore");
+  const [showAccountMenu, setShowAccountMenu] = useState(false);
+  const [showContactModal, setShowContactModal] = useState(false);
+  // Tienda a la que se está pidiendo un servicio (specs/003).
+  const [requestBusiness, setRequestBusiness] = useState<Business | null>(null);
+  // Pidió un servicio sin sesión: al entrar se abre el formulario de esa tienda.
+  const [requestAfterAuth, setRequestAfterAuth] = useState(false);
   const [showAgreementModal, setShowAgreementModal] = useState(false);
   const [showSafetyBanner, setShowSafetyBanner] = useState(true);
 
@@ -150,8 +159,15 @@ export default function App() {
     try {
       const fresh = await reloadBusinesses();
       if (returnTo) {
-        setSelectedBusiness(fresh.find(b => b.id === returnTo.id) ?? returnTo);
+        const business = fresh.find(b => b.id === returnTo.id) ?? returnTo;
+        if (requestAfterAuth && business.ownerId !== user.id) {
+          setSelectedBusiness(null);
+          setRequestBusiness(business);
+        } else {
+          setSelectedBusiness(business);
+        }
       }
+      setRequestAfterAuth(false);
     } catch (err) {
       console.error("Error reloading businesses", err);
     }
@@ -159,13 +175,28 @@ export default function App() {
 
   const closeAuthModal = () => {
     setShowAuthModal(false);
+    setRequestAfterAuth(false);
     if (authReturnBusiness) {
       setSelectedBusiness(authReturnBusiness);
       setAuthReturnBusiness(null);
     }
   };
 
+  const openRequestForm = (business: Business) => {
+    if (!currentUser) {
+      setAuthReturnBusiness(business);
+      setRequestAfterAuth(true);
+      setSelectedBusiness(null);
+      setShowAuthModal(true);
+      return;
+    }
+    setSelectedBusiness(null);
+    setRequestBusiness(business);
+  };
+
   const handleLogOut = () => {
+    setShowAccountMenu(false);
+    setRequestBusiness(null);
     setCurrentUser(null);
     setMode("explore");
     localStorage.removeItem("auth_token");
@@ -252,7 +283,8 @@ export default function App() {
             <span className="w-9 h-9 rounded-xl bg-brand text-white flex items-center justify-center shrink-0">
               <HeartHandshake className="w-5 h-5" />
             </span>
-            <span>
+            {/* En móvil queda solo el ícono: el selector de modo y el menú de cuenta necesitan el ancho. */}
+            <span className={currentUser ? "hidden sm:block" : ""}>
               <span className="block text-base font-extrabold text-ink leading-none">
                 Directorio Cristiano
               </span>
@@ -265,10 +297,6 @@ export default function App() {
           <div className="flex items-center gap-2.5 shrink-0" id="header-user-controls">
             {currentUser ? (
               <>
-                <div className="hidden md:flex flex-col items-end mr-1 leading-tight">
-                  <span className="text-xs font-semibold text-ink">{currentUser.displayName}</span>
-                  <span className="text-[11px] text-ink-faint">{currentUser.email}</span>
-                </div>
 
                 {currentUser.isEntrepreneur || currentUser.isModerator ? (
                   <div className="flex gap-1 bg-page rounded-chip p-1" id="mode-switch" role="tablist">
@@ -303,14 +331,51 @@ export default function App() {
                   </button>
                 )}
 
-                <button
-                  onClick={handleLogOut}
-                  className="text-ink-faint hover:text-danger p-2 transition-colors shrink-0"
-                  title="Cerrar sesión"
-                  id="header-logout-button"
-                >
-                  <LogOut className="w-4 h-4" />
-                </button>
+                <div className="relative">
+                  <button
+                    type="button"
+                    onClick={() => setShowAccountMenu((v) => !v)}
+                    aria-expanded={showAccountMenu}
+                    aria-haspopup="menu"
+                    className="flex items-center gap-2 rounded-chip border border-rule py-1.5 pl-1.5 pr-2.5 hover:bg-page transition-colors"
+                    id="account-menu-trigger"
+                  >
+                    <span className="w-7 h-7 rounded-full bg-brand-soft text-brand flex items-center justify-center text-[12px] font-extrabold">
+                      {currentUser.displayName.trim().charAt(0).toUpperCase()}
+                    </span>
+                    <span className="hidden md:block text-xs font-semibold text-ink max-w-32 truncate">{currentUser.displayName}</span>
+                    <ChevronDown className="w-3.5 h-3.5 text-ink-faint" />
+                  </button>
+                  {showAccountMenu && (
+                    <>
+                      <div className="fixed inset-0 z-30" onClick={() => setShowAccountMenu(false)} aria-hidden="true" />
+                      <div role="menu" className="absolute right-0 mt-2 w-60 bg-surface border border-rule rounded-2xl shadow-lg p-1.5 z-40" id="account-menu">
+                        <div className="px-3 py-2 border-b border-rule mb-1">
+                          <p className="text-[13px] font-bold text-ink truncate">{currentUser.displayName}</p>
+                          <p className="text-[11px] text-ink-faint truncate">{currentUser.email}</p>
+                        </div>
+                        <button role="menuitem" type="button"
+                          onClick={() => { setShowAccountMenu(false); setSelectedBusiness(null); setMode("requests"); }}
+                          className="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-[13px] text-ink hover:bg-page text-left"
+                          id="menu-my-requests">
+                          <ClipboardList className="w-4 h-4 text-ink-soft" />Mis solicitudes
+                        </button>
+                        <button role="menuitem" type="button"
+                          onClick={() => { setShowAccountMenu(false); setShowContactModal(true); }}
+                          className="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-[13px] text-ink hover:bg-page text-left"
+                          id="menu-my-data">
+                          <UserRound className="w-4 h-4 text-ink-soft" />Mis datos
+                          {!currentUser.hasContactData && <span className="ml-auto w-2 h-2 rounded-full bg-gold" aria-label="Faltan datos" />}
+                        </button>
+                        <button role="menuitem" type="button" onClick={handleLogOut}
+                          className="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-[13px] text-ink-soft hover:bg-danger-soft hover:text-danger text-left"
+                          id="header-logout-button">
+                          <LogOut className="w-4 h-4" />Cerrar sesión
+                        </button>
+                      </div>
+                    </>
+                  )}
+                </div>
               </>
             ) : (
               <button
@@ -327,7 +392,18 @@ export default function App() {
 
       <main className="flex-grow w-full" id="root-theme-layout">
         <AnimatePresence mode="wait">
-          {mode === "moderation" && currentUser?.isModerator ? (
+          {mode === "requests" && currentUser ? (
+            <motion.div
+              key="requests-view"
+              initial={{ opacity: 0, y: 8 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0 }}
+              transition={{ duration: 0.25 }}
+              className="w-full"
+            >
+              <MyServiceRequests onExplore={() => setMode("explore")} />
+            </motion.div>
+          ) : mode === "moderation" && currentUser?.isModerator ? (
             <motion.div
               key="moderation-view"
               initial={{ opacity: 0, y: 8 }}
@@ -565,6 +641,7 @@ export default function App() {
               setShowAuthModal(true);
             }}
             onAddReview={handleAddReview}
+            onRequestService={() => openRequestForm(selectedBusiness)}
             onSuspended={() => {
               setSelectedBusiness(null);
               reloadBusinesses().catch((err) => console.error("Error reloading businesses", err));
@@ -581,6 +658,24 @@ export default function App() {
               setSelectedBusiness(null);
               setMode("business");
             }}
+          />
+        )}
+
+        {requestBusiness && currentUser && (
+          <ServiceRequestModal
+            business={requestBusiness}
+            user={currentUser}
+            onClose={() => setRequestBusiness(null)}
+            onUserUpdated={setCurrentUser}
+            onViewMine={() => { setRequestBusiness(null); setMode("requests"); }}
+          />
+        )}
+
+        {showContactModal && currentUser && (
+          <ContactDataModal
+            user={currentUser}
+            onClose={() => setShowContactModal(false)}
+            onSaved={(user) => { setCurrentUser(user); setShowContactModal(false); }}
           />
         )}
 

@@ -23,6 +23,10 @@ export interface UserProfile {
   pastorName: string | null;
   verificationStep: string;
   authProvider: 'local' | 'google' | 'google_demo';
+  phone: string | null;
+  zone: string | null;
+  address: string | null;
+  hasContactData: boolean;
 }
 
 /** Arma el usuario de sesión desde el perfil del backend (única fuente de sus perfiles y permisos). */
@@ -41,6 +45,10 @@ export function profileToUser(profile: UserProfile): User {
     church: profile.church || undefined,
     pastorName: profile.pastorName || undefined,
     authProvider: profile.authProvider,
+    phone: profile.phone ?? undefined,
+    zone: profile.zone ?? undefined,
+    address: profile.address ?? undefined,
+    hasContactData: profile.hasContactData,
   };
 }
 
@@ -56,8 +64,9 @@ export const authService = {
     displayName: string;
     userType: 'buyer' | 'entrepreneur';
     acceptAgreement?: boolean;
-    church?: string;
-    pastorName?: string;
+    phone: string;
+    zone: string;
+    address?: string;
   }): Promise<AuthResponse> {
     const { data } = await api.post('/auth/register', params);
     return data;

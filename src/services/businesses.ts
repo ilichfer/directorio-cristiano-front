@@ -62,6 +62,8 @@ export interface OwnerBusinessResponse extends BusinessResponse {
     proposed: ProposedChanges;
   } | null;
   appliedImmediately: string[];
+  /** Solicitudes de servicio sin responder (specs/003). */
+  newRequestsCount: number;
 }
 
 export interface ServiceResponse {

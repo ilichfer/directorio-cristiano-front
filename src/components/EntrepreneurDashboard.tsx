@@ -5,6 +5,7 @@ import { businessService, OwnerBusinessResponse } from "../services/businesses";
 import { categoryColorVar } from "../lib/categoryColor";
 import BusinessEditor from "./BusinessEditor";
 import BusinessStatusBadge from "./BusinessStatusBadge";
+import BusinessRequestsInbox from "./BusinessRequestsInbox";
 
 interface DashboardProps {
   currentUser: User;
@@ -19,6 +20,10 @@ export default function EntrepreneurDashboard({ currentUser, onClose, onBusiness
   const [loadError, setLoadError] = useState("");
   const [editing, setEditing] = useState<string | "new" | null>(null);
   const [flash, setFlash] = useState("");
+  // Tienda cuya bandeja de pedidos está abierta (specs/003).
+  const [inboxId, setInboxId] = useState<string | null>(null);
+
+  const reloadMine = () => businessService.getMine().then(setMine).catch(() => undefined);
 
   useEffect(() => {
     businessService.getMine()
@@ -62,6 +67,19 @@ export default function EntrepreneurDashboard({ currentUser, onClose, onBusiness
       <div className="flex justify-center py-20 text-ink-faint" id="dashboard-loading">
         <Loader2 className="w-5 h-5 animate-spin" />
       </div>
+    );
+  }
+
+  const inboxBusiness = inboxId ? mine.find((b) => b.id === inboxId) : null;
+  if (inboxBusiness) {
+    return (
+      <BusinessRequestsInbox
+        businessId={inboxBusiness.id}
+        businessName={inboxBusiness.name}
+        businessStatus={inboxBusiness.status}
+        onBack={() => { setInboxId(null); reloadMine(); }}
+        onChanged={reloadMine}
+      />
     );
   }
 
@@ -136,13 +154,35 @@ export default function EntrepreneurDashboard({ currentUser, onClose, onBusiness
                 <p className="text-[12px] text-danger mt-1">Suspendido: {b.suspensionReason}</p>
               )}
             </div>
-            <button
-              type="button"
-              onClick={() => openEditor(b.id)}
-              className="border rounded-xl border-rule text-ink font-medium text-[13px] py-2 px-4 hover:bg-page transition-colors shrink-0"
-            >
-              {b.status === "suspended" ? "Ver" : "Editar"}
-            </button>
+            <div className="flex gap-2 shrink-0">
+              {b.status !== "draft" && b.status !== "in_review" && (
+                <button
+                  type="button"
+                  onClick={() => setInboxId(b.id)}
+                  className={`rounded-xl font-semibold text-[13px] py-2 px-4 flex items-center gap-2 transition-colors ${
+                    b.newRequestsCount > 0
+                      ? "bg-gold-soft border border-gold/50 text-ink hover:border-gold"
+                      : "border border-rule text-ink hover:bg-page"
+                  }`}
+                  id={`requests-${b.id}`}
+                >
+                  Pedidos
+                  {b.newRequestsCount > 0 && (
+                    <span className="min-w-5 h-5 px-1.5 rounded-full bg-gold text-ink text-[11px] font-extrabold flex items-center justify-center"
+                      aria-label={`${b.newRequestsCount} nuevos`}>
+                      {b.newRequestsCount}
+                    </span>
+                  )}
+                </button>
+              )}
+              <button
+                type="button"
+                onClick={() => openEditor(b.id)}
+                className="border rounded-xl border-rule text-ink font-medium text-[13px] py-2 px-4 hover:bg-page transition-colors"
+              >
+                {b.status === "suspended" ? "Ver" : "Editar"}
+              </button>
+            </div>
           </li>
         ))}
       </ul>

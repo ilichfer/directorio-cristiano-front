@@ -8,6 +8,12 @@ export const profileService = {
     return data;
   },
 
+  /** "Mis datos": nombre, teléfono, zona y dirección (specs/003). */
+  async updateContact(contact: { displayName: string; phone: string; zone: string; address?: string }): Promise<UserProfile> {
+    const { data } = await api.put('/users/me/contact', contact);
+    return data;
+  },
+
   async deactivateEntrepreneur(): Promise<UserProfile> {
     const { data } = await api.delete('/users/me/entrepreneur-profile');
     return data;
