@@ -203,7 +203,9 @@ export default function AuthModal({ onClose, onSuccess }: AuthModalProps) {
             </div>
           )}
 
-          {isLogin && (
+          {/* Sin Client ID, el botón abre cuentas de demostración, que el backend rechaza en producción:
+              ahí la sección se oculta y queda solo correo y contraseña. */}
+          {isLogin && (googleConfigured || import.meta.env.DEV) && (
             <div className="mb-5 space-y-3" id="google-auth-section">
               {googleConfigured ? (
                 <div ref={googleButtonRef} className="flex justify-center" />
